@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Flame, Menu, Search, ShoppingBag, X } from 'lucide-react'
 import {
   AnimatePresence,
@@ -34,12 +34,11 @@ interface NavbarProps {
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const
 const TOP_THRESHOLD = 48
 const SHRINK_THRESHOLD = 96
-const DIRECTION_HYSTERESIS = 10
 
 export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: NavbarProps) {
   const prefersReduced = useReducedMotion()
   const { scrollY } = useScroll()
-  const lastScrollY = useRef(0)
+  const canCompactOnScroll = useRef(true)
 
   const [atTop, setAtTop] = useState(true)
   const [isCompact, setIsCompact] = useState(false)
@@ -52,23 +51,37 @@ export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: N
 
     if (isAtTop) {
       setIsCompact(false)
-      lastScrollY.current = clamped
-      return
-    }
-
-    const delta = clamped - lastScrollY.current
-    if (Math.abs(delta) < DIRECTION_HYSTERESIS) {
-      return
-    }
-
-    if (delta > 0 && clamped > SHRINK_THRESHOLD) {
+    } else if (clamped > SHRINK_THRESHOLD && canCompactOnScroll.current) {
       setIsCompact(true)
-    } else if (delta < 0) {
+    }
+  })
+
+  useEffect(() => {
+    const resetOnClick = () => {
+      canCompactOnScroll.current = false
       setIsCompact(false)
     }
+    const resumeOnWheel = () => {
+      canCompactOnScroll.current = true
+    }
+    const resumeOnKeyScroll = (event: KeyboardEvent) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(event.key)) {
+        canCompactOnScroll.current = true
+      }
+    }
 
-    lastScrollY.current = clamped
-  })
+    document.addEventListener('click', resetOnClick, true)
+    window.addEventListener('wheel', resumeOnWheel, { passive: true })
+    window.addEventListener('touchmove', resumeOnWheel, { passive: true })
+    window.addEventListener('keydown', resumeOnKeyScroll)
+
+    return () => {
+      document.removeEventListener('click', resetOnClick, true)
+      window.removeEventListener('wheel', resumeOnWheel)
+      window.removeEventListener('touchmove', resumeOnWheel)
+      window.removeEventListener('keydown', resumeOnKeyScroll)
+    }
+  }, [])
 
   const compactState = isCompact && !mobileMenuOpen
   const hasSurface = !atTop || mobileMenuOpen
@@ -80,16 +93,21 @@ export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: N
     <motion.header
       initial={false}
       animate={{
+        top: compactState ? 12 : 0,
+        width: compactState ? 'min(calc(100% - 2rem), 1160px)' : '100%',
         paddingTop: compactState ? 10 : 22,
         paddingBottom: compactState ? 10 : 22,
+        borderRadius: compactState ? 999 : 0,
         backgroundColor: hasSurface ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0)',
-        borderBottomColor: hasSurface ? 'rgba(28, 28, 28, 0.14)' : 'rgba(28, 28, 28, 0)',
+        borderColor: compactState || hasSurface ? 'rgba(28, 28, 28, 0.14)' : 'rgba(28, 28, 28, 0)',
         boxShadow: hasSurface
           ? '0 8px 28px -14px rgba(28, 28, 28, 0.14)'
           : '0 0px 0px 0px rgba(28, 28, 28, 0)',
       }}
       transition={transition}
-      className={`fixed top-0 inset-x-0 z-40 border-b ${
+      className={`fixed left-1/2 top-0 z-40 -translate-x-1/2 ${
+        compactState ? 'border' : 'border-b'
+      } ${
         hasSurface ? 'backdrop-blur-md' : 'backdrop-blur-none'
       }`}
     >
