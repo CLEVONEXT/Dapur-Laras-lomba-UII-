@@ -1,31 +1,41 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dapur Laras — Masakan Rumahan Hangat, Dibuat Segar Setiap Hari</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Dapur Laras — Ragam Sambal Autentik Nusantara</title>
     <meta
       name="description"
-      content="Dapur Laras menyajikan masakan rumahan hangat yang dibuat segar setiap hari. Lihat menu unggulan kami dan pesan mudah lewat WhatsApp."
+      content="Jelajahi ragam sambal autentik dari berbagai daerah Indonesia bersama Dapur Laras. Temukan karakter rasa dan cerita kuliner Nusantara."
     />
-    <!-- Open Graph: preview saat link dibagikan (ganti URL & gambar dengan data asli nanti) -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="id_ID" />
     <meta property="og:site_name" content="Dapur Laras" />
-    <meta property="og:title" content="Dapur Laras — Masakan Rumahan Hangat" />
+    <meta property="og:title" content="Dapur Laras — Ragam Sambal Autentik Nusantara" />
     <meta
       property="og:description"
-      content="Masakan rumahan yang dibuat segar setiap hari. Lihat menu dan pesan lewat WhatsApp."
+      content="Ragam Rasa Nusantara, Satu Cerita di Setiap Sambal. Jelajahi kekayaan sambal autentik dari berbagai penjuru Indonesia."
     />
-    <!-- TODO: ganti dengan URL domain asli setelah deploy -->
+    <meta property="og:image" content="/images/story-nusantara.jpg" />
     <meta property="og:url" content="https://dapur-laras.vercel.app/" />
-    <meta name="theme-color" content="#b34a1f" />
+    <meta name="theme-color" content="#29231E" />
+
+    <!-- Google Fonts: Fraunces & Manrope -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Bespoke SVG Favicon (No Emoji) -->
     <link
       rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8D%B2%3C/text%3E%3C/svg%3E"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2329231E'/%3E%3Cpath d='M32 14c-4.5 5.2-10 11.5-10 19.5a10 10 0 0 0 20 0C42 25.5 36.5 19.2 32 14z' fill='%23A63D2F'/%3E%3Cpath d='M32 14c1.2-3 4-5.5 7-6' stroke='%23A58B68' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3Ccircle cx='32' cy='35' r='3' fill='%23F4EBDD' opacity='0.85'/%3E%3C/svg%3E"
     />
   </head>
-  <body>
+  <body class="bg-ivory text-charcoal antialiased selection:bg-chili/20 selection:text-charcoal">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
