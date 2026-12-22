@@ -67,7 +67,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
               transition={{ duration: 0.7, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
               className="mb-6"
             >
-              <BrandMark className="w-16 h-16" variant="light" />
+              <BrandMark className="h-16 w-16" />
             </motion.div>
 
             <motion.p

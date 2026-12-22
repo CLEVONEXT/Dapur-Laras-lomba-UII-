@@ -17,7 +17,7 @@ export function Footer() {
           {/* Brand Statement */}
           <div className="lg:col-span-4">
             <a href="#beranda" className="inline-flex items-center gap-3 mb-4">
-              <BrandMark className="w-9 h-9" variant="light" />
+              <BrandMark className="h-9 w-9" />
               <span className="font-display text-3xl font-medium text-ivory">
                 {brandConfig.name}
               </span>
