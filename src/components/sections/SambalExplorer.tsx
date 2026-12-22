@@ -8,12 +8,19 @@ import {
   MapPin,
   Pause,
   Play,
+  ShoppingBag,
 } from 'lucide-react'
-import { sambalProducts, type SambalProduct } from '../../data/sambal'
+import {
+  formatRupiah,
+  sambalProducts,
+  SIMULATED_PRICE,
+  type SambalProduct,
+} from '../../data/sambal'
 import { Reveal } from '../animation/Reveal'
 
 interface SambalExplorerProps {
   onSelectSambal: (sambal: SambalProduct) => void
+  onAddToCart: (sambal: SambalProduct) => void
 }
 
 const AUTOPLAY_INTERVAL_MS = 5200
@@ -38,11 +45,14 @@ function HeatMeter({ level }: { level: number }) {
   )
 }
 
-export function SambalExplorer({ onSelectSambal }: SambalExplorerProps) {
+export function SambalExplorer({ onSelectSambal, onAddToCart }: SambalExplorerProps) {
   const prefersReduced = useReducedMotion()
   const [activeIndex, setActiveIndex] = useState(0)
   const [direction, setDirection] = useState<1 | -1>(1)
-  const [isPaused, setIsPaused] = useState(false)
+  const [isManuallyPaused, setIsManuallyPaused] = useState(false)
+  const [isPointerInside, setIsPointerInside] = useState(false)
+  const [hasFocus, setHasFocus] = useState(false)
+  const isPaused = isManuallyPaused || isPointerInside || hasFocus
 
   const total = sambalProducts.length
   const current = sambalProducts[activeIndex]
@@ -96,55 +106,53 @@ export function SambalExplorer({ onSelectSambal }: SambalExplorerProps) {
   }
 
   return (
-    <section id="jelajahi" className="py-16 sm:py-24 bg-ivory">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-        {/* Asymmetric Editorial Header + Carousel Controls */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-gold/25">
-          <Reveal>
-            <p className="text-[11px] uppercase tracking-[0.28em] text-terracotta font-semibold mb-2.5">
+    <section id="jelajahi" className="section-padding bg-ivory">
+      <div className="site-container">
+        <div className="grid gap-6 border-b border-charcoal/25 pb-8 lg:grid-cols-12 lg:items-end">
+          <Reveal className="lg:col-span-8">
+            <p className="mb-3 text-[11px] font-semibold uppercase tracking-[0.28em] text-terracotta">
               Koleksi Kurasi · Peta Rasa Nusantara
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-charcoal">
-              Jelajahi Ragam Sambal
+            <h2 className="font-anton text-[clamp(3rem,6.4vw,6rem)] uppercase leading-[0.9] tracking-[-0.02em] text-chili">
+              Sambal dari Penjuru Nusantara
             </h2>
           </Reveal>
 
-          <Reveal delay={0.1} className="flex items-center justify-between lg:justify-end gap-4">
-            <span className="font-display italic text-sm text-terracotta">
-              0{activeIndex + 1} / 0{total}
-            </span>
-
-            <div className="flex items-center gap-2">
+          <Reveal delay={0.1} className="flex items-end justify-between gap-5 lg:col-span-4">
+            <p className="max-w-[280px] text-sm leading-6 text-charcoal/75">
+              Lima racikan, lima karakter daerah. Kenali cerita dan rasa di balik setiap sambal.
+            </p>
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
-                onClick={() => setIsPaused((p) => !p)}
-                aria-label={isPaused ? 'Lanjutkan geser otomatis' : 'Jeda geser otomatis'}
-                title={isPaused ? 'Lanjutkan otomatis' : 'Jeda otomatis'}
-                className="w-10 h-10 rounded-full border border-gold/35 bg-sand/40 text-charcoal hover:bg-sand transition-colors inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-chili"
+                onClick={() => setIsManuallyPaused((p) => !p)}
+                aria-label={
+                  isManuallyPaused ? 'Lanjutkan geser otomatis' : 'Jeda geser otomatis'
+                }
+                title={isManuallyPaused ? 'Lanjutkan otomatis' : 'Jeda otomatis'}
+                className="inline-flex h-10 w-10 items-center justify-center border border-charcoal/25 bg-sand/35 text-charcoal transition-colors hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-chili"
               >
-                {isPaused ? (
-                  <Play className="w-4 h-4 fill-current" aria-hidden="true" />
+                {isManuallyPaused ? (
+                  <Play className="h-4 w-4 fill-current" aria-hidden="true" />
                 ) : (
-                  <Pause className="w-4 h-4" aria-hidden="true" />
+                  <Pause className="h-4 w-4" aria-hidden="true" />
                 )}
               </button>
-
               <button
                 type="button"
                 onClick={goPrev}
                 aria-label="Sambal sebelumnya"
-                className="w-10 h-10 rounded-full border border-gold/35 bg-ivory text-charcoal hover:bg-sand hover:border-charcoal/40 transition-colors inline-flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-chili"
+                className="inline-flex h-10 w-10 items-center justify-center border border-charcoal/25 text-charcoal transition-colors hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-chili"
               >
-                <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </button>
-
               <button
                 type="button"
                 onClick={goNext}
                 aria-label="Sambal berikutnya"
-                className="w-10 h-10 rounded-full bg-chili text-ivory hover:bg-terracotta transition-colors inline-flex items-center justify-center shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-chili"
+                className="inline-flex h-10 w-10 items-center justify-center bg-chili text-ivory transition-colors hover:bg-terracotta focus:outline-none focus-visible:ring-2 focus-visible:ring-chili"
               >
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
           </Reveal>
@@ -152,11 +160,15 @@ export function SambalExplorer({ onSelectSambal }: SambalExplorerProps) {
 
         {/* Interactive Editorial Carousel Stage */}
         <div
-          className="mt-10 sm:mt-12 relative"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-          onFocusCapture={() => setIsPaused(true)}
-          onBlurCapture={() => setIsPaused(false)}
+          className="relative mt-9 sm:mt-12"
+          onMouseEnter={() => setIsPointerInside(true)}
+          onMouseLeave={() => setIsPointerInside(false)}
+          onFocusCapture={() => setHasFocus(true)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+              setHasFocus(false)
+            }
+          }}
         >
           <AnimatePresence mode="wait" custom={direction}>
             <motion.article
@@ -173,9 +185,8 @@ export function SambalExplorer({ onSelectSambal }: SambalExplorerProps) {
                 if (info.offset.x < -55) goNext()
                 else if (info.offset.x > 55) goPrev()
               }}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center cursor-grab active:cursor-grabbing"
+              className="grid cursor-grab grid-cols-1 items-center gap-8 active:cursor-grabbing lg:grid-cols-12 lg:gap-12"
             >
-              {/* Photo Column */}
               <div className="lg:col-span-7">
                 <button
                   type="button"
@@ -183,26 +194,31 @@ export function SambalExplorer({ onSelectSambal }: SambalExplorerProps) {
                   className="group block w-full text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-chili"
                   aria-label={`Lihat detail ${current.name}`}
                 >
-                  <div className="relative aspect-[16/10] sm:aspect-[16/11] overflow-hidden bg-sand border border-gold/25 shadow-md">
+                  <div className="relative aspect-[1.14] overflow-hidden bg-sand sm:aspect-[1.3]">
                     <img
                       src={current.image}
                       alt={`${current.name} dari ${current.origin}`}
                       className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                       draggable={false}
                     />
-                    <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 bg-ivory/92 backdrop-blur-sm px-3 py-1.5 text-[11px] uppercase tracking-[0.2em] font-semibold text-charcoal border border-gold/20">
+                    <div className="absolute inset-0 bg-gradient-to-t from-charcoal/65 via-transparent to-transparent" aria-hidden="true" />
+                    <div className="absolute left-4 top-4 inline-flex items-center gap-1.5 bg-ivory px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-charcoal sm:left-6 sm:top-6">
                       <MapPin className="w-3 h-3 text-chili" aria-hidden="true" />
                       <span>{current.origin}</span>
                     </div>
-                    <div className="absolute bottom-4 right-4 bg-charcoal/80 backdrop-blur-sm text-ivory px-3 py-1.5 text-[10px] uppercase tracking-[0.2em] opacity-0 group-hover:opacity-100 transition-opacity">
-                      Klik untuk detail
+                    <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-4 text-ivory sm:bottom-6 sm:left-6 sm:right-6">
+                      <span className="font-anton text-5xl uppercase leading-none sm:text-7xl">
+                        0{activeIndex + 1}
+                      </span>
+                      <span className="text-right text-[10px] font-semibold uppercase tracking-[0.2em] sm:text-xs">
+                        Klik untuk cerita lengkap
+                      </span>
                     </div>
                   </div>
                 </button>
               </div>
 
-              {/* Editorial Copy Column */}
-              <div className="lg:col-span-5">
+              <div className="lg:col-span-5 lg:py-5">
                 <div className="flex items-center justify-between gap-4 mb-3">
                   <span className="text-[11px] uppercase tracking-[0.22em] text-terracotta font-semibold">
                     {current.island}
@@ -210,10 +226,10 @@ export function SambalExplorer({ onSelectSambal }: SambalExplorerProps) {
                   <HeatMeter level={current.heatLevel} />
                 </div>
 
-                <h3 className="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-normal text-charcoal leading-tight mb-2">
+                <h3 className="font-anton text-4xl uppercase leading-[0.95] text-charcoal sm:text-5xl lg:text-6xl">
                   {current.name}
                 </h3>
-                <p className="font-display italic text-base sm:text-lg text-terracotta mb-4">
+                <p className="mb-4 mt-2 font-display text-base italic text-terracotta sm:text-lg">
                   {current.subtitle}
                 </p>
 
@@ -223,6 +239,15 @@ export function SambalExplorer({ onSelectSambal }: SambalExplorerProps) {
                 <p className="text-xs sm:text-sm text-charcoal/65 italic leading-relaxed mb-6">
                   {current.culinaryNote}
                 </p>
+
+                <div className="mb-5 border-l-2 border-chili pl-3">
+                  <span className="block text-[10px] uppercase tracking-[0.18em] text-terracotta">
+                    Perkiraan harga · simulasi
+                  </span>
+                  <strong className="font-display text-2xl text-charcoal">
+                    {formatRupiah(SIMULATED_PRICE)}
+                  </strong>
+                </div>
 
                 {/* Flavor Tags */}
                 <div className="flex flex-wrap gap-2 mb-7">
@@ -236,11 +261,19 @@ export function SambalExplorer({ onSelectSambal }: SambalExplorerProps) {
                   ))}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onAddToCart(current)}
+                    className="inline-flex min-h-11 items-center gap-2 bg-chili px-5 py-2.5 text-xs font-semibold text-ivory transition-colors hover:bg-terracotta focus:outline-none focus-visible:ring-2 focus-visible:ring-chili"
+                  >
+                    <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                    Tambah ke keranjang
+                  </button>
                   <button
                     type="button"
                     onClick={() => onSelectSambal(current)}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-charcoal text-ivory text-xs sm:text-sm font-semibold hover:bg-chili transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-chili"
+                    className="inline-flex min-h-11 items-center gap-2 px-2 py-2.5 text-xs font-semibold text-charcoal transition-colors hover:text-terracotta focus:outline-none focus-visible:ring-2 focus-visible:ring-chili sm:text-sm"
                   >
                     <span>Buka Profil &amp; Bahan</span>
                     <ArrowUpRight className="w-4 h-4" aria-hidden="true" />
@@ -253,8 +286,7 @@ export function SambalExplorer({ onSelectSambal }: SambalExplorerProps) {
             </motion.article>
           </AnimatePresence>
 
-          {/* Interactive Thumbnail & Progress Strip */}
-          <div className="mt-10 pt-6 border-t border-gold/25 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
+          <div className="mt-10 grid grid-cols-2 gap-x-4 sm:grid-cols-3 lg:grid-cols-5">
             {sambalProducts.map((item, idx) => {
               const isActive = idx === activeIndex
               return (
@@ -263,43 +295,23 @@ export function SambalExplorer({ onSelectSambal }: SambalExplorerProps) {
                   type="button"
                   onClick={() => goTo(idx)}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`group relative text-left p-2.5 border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-chili ${
+                  className={`group relative border-t-2 py-3 text-left transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-chili ${
                     isActive
-                      ? 'bg-sand/85 border-chili/50 shadow-sm'
-                      : 'bg-ivory border-gold/20 hover:border-gold/55 hover:bg-sand/35'
+                      ? 'border-chili text-chili'
+                      : 'border-charcoal/25 text-charcoal hover:border-charcoal/60'
                   }`}
                 >
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-11 h-11 shrink-0 overflow-hidden bg-sand">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-cover"
-                        loading="lazy"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <span className="block text-[10px] uppercase tracking-[0.18em] text-terracotta truncate">
-                        {item.origin}
-                      </span>
-                      <span
-                        className={`block font-display text-sm truncate ${
-                          isActive ? 'text-chili font-medium' : 'text-charcoal'
-                        }`}
-                      >
-                        {item.name}
-                      </span>
-                    </div>
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-anton text-2xl leading-none sm:text-3xl">
+                      0{idx + 1}
+                    </span>
+                    <span className="truncate text-[9px] font-semibold uppercase tracking-[0.16em] text-terracotta sm:text-[10px]">
+                      {item.origin}
+                    </span>
                   </div>
-
-                  {/* Subtle active progress indicator */}
-                  {isActive && (
-                    <motion.div
-                      layoutId="carousel-active-bar"
-                      className="mt-2 h-[2px] bg-chili w-full"
-                      transition={{ duration: 0.3 }}
-                    />
-                  )}
+                  <span className="mt-2 block truncate font-display text-sm sm:text-base">
+                    {item.name}
+                  </span>
                 </button>
               )
             })}

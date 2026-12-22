@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Flame, Menu, Search, X } from 'lucide-react'
+import { Flame, Menu, Search, ShoppingBag, X } from 'lucide-react'
 import {
   AnimatePresence,
   motion,
@@ -27,6 +27,8 @@ export const navItems: NavItem[] = [
 interface NavbarProps {
   activeSection: string
   onOpenSearch: () => void
+  cartCount: number
+  onOpenCart: () => void
 }
 
 const EDITORIAL_EASE = [0.22, 1, 0.36, 1] as const
@@ -34,7 +36,7 @@ const TOP_THRESHOLD = 48
 const SHRINK_THRESHOLD = 96
 const DIRECTION_HYSTERESIS = 10
 
-export function Navbar({ activeSection, onOpenSearch }: NavbarProps) {
+export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: NavbarProps) {
   const prefersReduced = useReducedMotion()
   const { scrollY } = useScroll()
   const lastScrollY = useRef(0)
@@ -80,18 +82,18 @@ export function Navbar({ activeSection, onOpenSearch }: NavbarProps) {
       animate={{
         paddingTop: compactState ? 10 : 22,
         paddingBottom: compactState ? 10 : 22,
-        backgroundColor: hasSurface ? 'rgba(255, 253, 248, 0.92)' : 'rgba(255, 253, 248, 0)',
-        borderBottomColor: hasSurface ? 'rgba(165, 139, 104, 0.28)' : 'rgba(165, 139, 104, 0)',
+        backgroundColor: hasSurface ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0)',
+        borderBottomColor: hasSurface ? 'rgba(28, 28, 28, 0.14)' : 'rgba(28, 28, 28, 0)',
         boxShadow: hasSurface
-          ? '0 8px 28px -14px rgba(41, 35, 30, 0.16)'
-          : '0 0px 0px 0px rgba(41, 35, 30, 0)',
+          ? '0 8px 28px -14px rgba(28, 28, 28, 0.14)'
+          : '0 0px 0px 0px rgba(28, 28, 28, 0)',
       }}
       transition={transition}
       className={`fixed top-0 inset-x-0 z-40 border-b ${
         hasSurface ? 'backdrop-blur-md' : 'backdrop-blur-none'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 flex items-center justify-between gap-4">
+      <div className="mx-auto grid min-h-[40px] w-[calc(100%_-_2.5rem)] max-w-[1320px] grid-cols-[auto_1fr_auto] items-center gap-4 sm:gap-6 lg:gap-8">
         {/* Brand Logo — smoothly scales between expanded and compact */}
         <motion.a
           href="#beranda"
@@ -121,9 +123,8 @@ export function Navbar({ activeSection, onOpenSearch }: NavbarProps) {
         {/* Desktop Navigation — spacing contracts proportionally when compact */}
         <motion.nav
           aria-label="Navigasi utama"
-          animate={{ columnGap: compactState ? 22 : 36 }}
-          transition={transition}
-          className="hidden md:flex items-center"
+          style={{ columnGap: compactState ? 22 : 30 }}
+          className="hidden lg:flex items-center justify-center"
         >
           {navItems.map((item) => {
             const isActive = activeSection === item.id
@@ -149,7 +150,21 @@ export function Navbar({ activeSection, onOpenSearch }: NavbarProps) {
         </motion.nav>
 
         {/* Search + Primary CTA + Mobile compact trigger */}
-        <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <div className="flex items-center justify-end gap-2.5 sm:gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={onOpenCart}
+            aria-label={`Buka keranjang, ${cartCount} produk`}
+            className="relative inline-flex items-center justify-center w-10 h-10 rounded-full border border-gold/40 bg-ivory/80 text-charcoal hover:text-chili hover:border-chili/45 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-chili"
+          >
+            <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+            {cartCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-chili text-[9px] leading-4 text-center text-ivory font-bold">
+                {cartCount}
+              </span>
+            )}
+          </button>
+
           <button
             type="button"
             onClick={onOpenSearch}
@@ -158,7 +173,7 @@ export function Navbar({ activeSection, onOpenSearch }: NavbarProps) {
             className="inline-flex items-center gap-2 px-3 py-2 rounded-full border border-gold/40 bg-ivory/80 text-charcoal/85 hover:text-chili hover:border-chili/45 transition-colors text-xs font-medium focus:outline-none focus-visible:ring-2 focus-visible:ring-chili"
           >
             <Search className="w-4 h-4" aria-hidden="true" />
-            <span className="hidden lg:inline">Cari Sambal</span>
+            <span className="hidden xl:inline">Cari Sambal</span>
           </button>
 
           <motion.a
@@ -166,7 +181,7 @@ export function Navbar({ activeSection, onOpenSearch }: NavbarProps) {
             animate={{ scale: compactState ? 0.92 : 1 }}
             transition={transition}
             style={{ transformOrigin: 'right center' }}
-            className="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-chili text-ivory text-xs sm:text-sm font-semibold tracking-wide hover:bg-terracotta transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-chili"
+            className="hidden xl:inline-flex items-center gap-2 px-4 py-2 rounded-full bg-chili text-ivory text-xs sm:text-sm font-semibold tracking-wide hover:bg-terracotta transition-colors shadow-sm whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-chili"
           >
             <Flame className="w-3.5 h-3.5" aria-hidden="true" />
             Temukan Sambal
@@ -177,7 +192,7 @@ export function Navbar({ activeSection, onOpenSearch }: NavbarProps) {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-gold/35 bg-ivory/85 text-charcoal hover:bg-sand transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-chili"
+            className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-gold/35 bg-ivory/85 text-charcoal hover:bg-sand transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-chili"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -192,7 +207,7 @@ export function Navbar({ activeSection, onOpenSearch }: NavbarProps) {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: EDITORIAL_EASE }}
-            className="md:hidden overflow-hidden border-t border-gold/20 bg-ivory/98 backdrop-blur-md mt-3"
+            className="lg:hidden overflow-hidden border-t border-gold/20 bg-ivory/98 backdrop-blur-md mt-3"
           >
             <nav aria-label="Menu seluler" className="px-6 py-5 flex flex-col gap-3">
               {navItems.map((item) => {

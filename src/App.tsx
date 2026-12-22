@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import { type SambalProduct } from './data/sambal'
 import { SplashScreen } from './components/ui/SplashScreen'
@@ -15,6 +15,7 @@ import { BrandValues } from './components/sections/BrandValues'
 import { GallerySection } from './components/sections/GallerySection'
 import { ContactSection } from './components/sections/ContactSection'
 import { SambalDetail } from './components/product/SambalDetail'
+import { CartDrawer, type CartItem } from './components/ui/CartDrawer'
 
 const SECTION_IDS = [
   'beranda',
@@ -37,6 +38,37 @@ export default function App() {
   const [activeSection, setActiveSection] = useState('beranda')
   const [selectedSambal, setSelectedSambal] = useState<SambalProduct | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
+  const [cartOpen, setCartOpen] = useState(false)
+  const [cartItems, setCartItems] = useState<CartItem[]>([])
+  const closeSambalDetail = useCallback(() => setSelectedSambal(null), [])
+
+  const addToCart = (sambal: SambalProduct, quantity = 1) => {
+    setCartItems((current) => {
+      const existing = current.find((item) => item.sambal.id === sambal.id)
+      if (existing) {
+        return current.map((item) =>
+          item.sambal.id === sambal.id
+            ? { ...item, quantity: item.quantity + quantity }
+            : item
+        )
+      }
+      return [...current, { sambal, quantity }]
+    })
+  }
+
+  const changeCartQuantity = (id: string, quantity: number) => {
+    if (quantity <= 0) {
+      setCartItems((current) => current.filter((item) => item.sambal.id !== id))
+      return
+    }
+    setCartItems((current) =>
+      current.map((item) =>
+        item.sambal.id === id ? { ...item, quantity } : item
+      )
+    )
+  }
+
+  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0)
 
   const handleSplashComplete = () => {
     setShowSplash(false)
@@ -108,14 +140,28 @@ export default function App() {
         <Navbar
           activeSection={activeSection}
           onOpenSearch={() => setSearchOpen(true)}
+          cartCount={cartCount}
+          onOpenCart={() => setCartOpen(true)}
         />
 
         <main className="flex-1">
           <HeroSection />
           <PairingStrip onSelectSambal={setSelectedSambal} />
-          <SambalExplorer onSelectSambal={setSelectedSambal} />
+          <SambalExplorer
+            onSelectSambal={setSelectedSambal}
+            onAddToCart={(sambal) => {
+              addToCart(sambal)
+              setCartOpen(true)
+            }}
+          />
           <RegionalStory />
-          <FlavorDiscovery onSelectSambal={setSelectedSambal} />
+          <FlavorDiscovery
+            onSelectSambal={setSelectedSambal}
+            onAddToCart={(sambal) => {
+              addToCart(sambal)
+              setCartOpen(true)
+            }}
+          />
           <BrandValues />
           <GallerySection />
           <ContactSection />
@@ -136,7 +182,24 @@ export default function App() {
         {/* Product Detail Spotlight Modal */}
         <SambalDetail
           sambal={selectedSambal}
-          onClose={() => setSelectedSambal(null)}
+          onClose={closeSambalDetail}
+          onAddToCart={(sambal, quantity) => {
+            addToCart(sambal, quantity)
+            setSelectedSambal(null)
+            setCartOpen(true)
+          }}
+        />
+
+        <CartDrawer
+          isOpen={cartOpen}
+          items={cartItems}
+          onClose={() => setCartOpen(false)}
+          onQuantityChange={changeCartQuantity}
+          onRemove={(id) =>
+            setCartItems((current) =>
+              current.filter((item) => item.sambal.id !== id)
+            )
+          }
         />
       </div>
     </MotionConfig>

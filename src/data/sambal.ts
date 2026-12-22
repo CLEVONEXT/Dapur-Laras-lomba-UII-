@@ -26,6 +26,16 @@ export interface SambalProduct {
   available: boolean | null
 }
 
+export const SIMULATED_PRICE = 68000
+
+export function formatRupiah(value: number) {
+  return new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(value)
+}
+
 export interface RegionalStory {
   id: string
   region: string
@@ -43,7 +53,6 @@ export interface BrandValue {
   number: string
   title: string
   description: string
-  accent: 'chili' | 'gold' | 'olive' | 'terracotta'
 }
 
 export interface GalleryItem {
@@ -244,7 +253,6 @@ export const brandValues: BrandValue[] = [
     title: 'Kekayaan Kuliner Nusantara',
     description:
       'Setiap varian merujuk pada karakter rasa khas daerah di Indonesia—menghormati akar tradisi tanpa kehilangan sentuhan masa kini.',
-    accent: 'chili',
   },
   {
     id: 'val-ingredients',
@@ -252,7 +260,6 @@ export const brandValues: BrandValue[] = [
     title: 'Pemilihan Bahan Segar',
     description:
       'Cabai, bawang, dan rempah dipilih dengan perhatian pada kesegaran serta aroma alaminya agar karakter tiap daerah tetap terjaga.',
-    accent: 'olive',
   },
   {
     id: 'val-craft',
@@ -260,7 +267,6 @@ export const brandValues: BrandValue[] = [
     title: 'Pengolahan Penuh Perhatian',
     description:
       'Setiap racikan diolah dalam porsi terkendali untuk menjaga keseimbangan tekstur—antara tumbukan kasar, irisan segar, dan tumisan matang.',
-    accent: 'gold',
   },
   {
     id: 'val-warmth',
@@ -268,7 +274,6 @@ export const brandValues: BrandValue[] = [
     title: 'Kehangatan di Meja Makan',
     description:
       'Lebih dari sekadar pendamping lauk, Dapur Laras hadir untuk menyatukan cerita dan selera di tengah kebersamaan keluarga.',
-    accent: 'terracotta',
   },
 ]
 

@@ -11,16 +11,16 @@ export function ContactSection() {
     : undefined
 
   return (
-    <section id="kontak" className="py-20 sm:py-28 bg-ivory border-t border-gold/25">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="bg-sand/75 border border-gold/30 p-8 sm:p-12 lg:p-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+    <section id="kontak" className="section-padding border-t border-gold/25 bg-ivory">
+      <div className="site-container">
+        <div className="grid grid-cols-1 overflow-hidden bg-sand/65 lg:grid-cols-12">
           {/* Left Conversion Copy */}
-          <div className="lg:col-span-7">
+          <div className="px-7 py-9 sm:px-10 sm:py-12 lg:col-span-7 lg:px-14 lg:py-16">
             <Reveal>
               <p className="text-[11px] uppercase tracking-[0.28em] text-terracotta font-semibold mb-3">
                 Pemesanan &amp; Informasi Resmi
               </p>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-charcoal mb-4">
+              <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium leading-[1.02] tracking-tight text-charcoal mb-4">
                 Temukan Sambal Favoritmu.
               </h2>
               <p className="text-sm sm:text-base text-charcoal/80 leading-relaxed max-w-xl mb-8">
@@ -46,7 +46,7 @@ export function ContactSection() {
                     className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-chili text-ivory text-sm font-semibold tracking-wide hover:bg-terracotta transition-colors shadow-sm"
                   >
                     <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                    Pesan Sekarang
+                    Jelajahi Koleksi
                   </a>
                 )}
 
@@ -60,7 +60,7 @@ export function ContactSection() {
           </div>
 
           {/* Right Contact Metadata */}
-          <div className="lg:col-span-5 border-t lg:border-t-0 lg:border-l border-gold/30 pt-8 lg:pt-0 lg:pl-10">
+          <div className="border-t border-charcoal/15 bg-ivory px-7 py-9 text-charcoal sm:px-10 sm:py-12 lg:col-span-5 lg:border-l lg:border-t-0 lg:px-10 lg:py-14">
             <Reveal delay={0.12}>
               <dl className="space-y-6 text-sm">
                 <div className="flex items-start gap-3.5">
@@ -69,10 +69,10 @@ export function ContactSection() {
                     aria-hidden="true"
                   />
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.2em] text-terracotta font-semibold mb-0.5">
+                    <dt className="mb-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-charcoal">
                       WhatsApp
                     </dt>
-                    <dd className="text-charcoal/85">{brandConfig.whatsappDisplay}</dd>
+                    <dd className="text-charcoal">{brandConfig.whatsappDisplay}</dd>
                   </div>
                 </div>
 
@@ -82,10 +82,10 @@ export function ContactSection() {
                     aria-hidden="true"
                   />
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.2em] text-terracotta font-semibold mb-0.5">
+                    <dt className="mb-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-charcoal">
                       Media Sosial
                     </dt>
-                    <dd className="text-charcoal/85">{brandConfig.instagramHandle}</dd>
+                    <dd className="text-charcoal">{brandConfig.instagramHandle}</dd>
                   </div>
                 </div>
 
@@ -95,10 +95,10 @@ export function ContactSection() {
                     aria-hidden="true"
                   />
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.2em] text-terracotta font-semibold mb-0.5">
+                    <dt className="mb-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-charcoal">
                       Lokasi
                     </dt>
-                    <dd className="text-charcoal/85 leading-relaxed">{brandConfig.address}</dd>
+                    <dd className="leading-relaxed text-charcoal">{brandConfig.address}</dd>
                   </div>
                 </div>
 
@@ -108,10 +108,10 @@ export function ContactSection() {
                     aria-hidden="true"
                   />
                   <div>
-                    <dt className="text-[11px] uppercase tracking-[0.2em] text-terracotta font-semibold mb-0.5">
+                    <dt className="mb-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-charcoal">
                       Jam Operasional
                     </dt>
-                    <dd className="text-charcoal/85 leading-relaxed">{brandConfig.hours}</dd>
+                    <dd className="leading-relaxed text-charcoal">{brandConfig.hours}</dd>
                   </div>
                 </div>
               </dl>

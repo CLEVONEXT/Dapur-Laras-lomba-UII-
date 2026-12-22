@@ -4,8 +4,11 @@ interface BrandMarkProps {
 }
 
 export function BrandMark({ className = 'w-8 h-8', variant = 'dark' }: BrandMarkProps) {
-  const stemColor = variant === 'light' ? '#F4EBDD' : '#A58B68'
-  const ringColor = variant === 'light' ? 'rgba(244, 235, 221, 0.25)' : 'rgba(165, 139, 104, 0.35)'
+  const stemColor = variant === 'light' ? '#FFFFFF' : '#7F2020'
+  const markColor = variant === 'light' ? '#FFFFFF' : '#7F2020'
+  const highlightColor = variant === 'light' ? '#7F2020' : '#FFFFFF'
+  const ringColor =
+    variant === 'light' ? 'rgba(255, 255, 255, 0.32)' : 'rgba(127, 32, 32, 0.38)'
 
   return (
     <svg
@@ -29,12 +32,12 @@ export function BrandMark({ className = 'w-8 h-8', variant = 'dark' }: BrandMark
       {/* Stylized chili / spice drop */}
       <path
         d="M24 12.5C20 17.5 16 22.2 16 28.2C16 32.8 19.6 36.5 24 36.5C28.4 36.5 32 32.8 32 28.2C32 22.2 28 17.5 24 12.5Z"
-        fill="#A63D2F"
+        fill={markColor}
       />
       {/* Inner highlight */}
       <path
         d="M22.2 23.5C20.8 25.5 20.2 27.6 20.5 29.8"
-        stroke="#F4EBDD"
+        stroke={highlightColor}
         strokeWidth="1.5"
         strokeLinecap="round"
         opacity="0.7"

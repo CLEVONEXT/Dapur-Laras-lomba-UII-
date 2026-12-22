@@ -6,14 +6,14 @@ export function GallerySection() {
   const [first, second, third, fourth] = galleryItems
 
   return (
-    <section id="galeri" className="py-20 sm:py-28 bg-sand/45">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+    <section id="galeri" className="section-padding bg-sand/45">
+      <div className="site-container">
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 sm:mb-16">
           <Reveal>
             <p className="text-[11px] uppercase tracking-[0.28em] text-terracotta font-semibold mb-3">
               A Closer Look · Galeri Visual
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-charcoal">
+            <h2 className="font-anton text-[clamp(3rem,5.6vw,5.4rem)] uppercase leading-[0.9] tracking-[-0.02em] text-chili">
               Jejak Warna &amp; Tekstur
             </h2>
           </Reveal>

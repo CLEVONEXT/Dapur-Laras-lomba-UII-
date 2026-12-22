@@ -7,111 +7,96 @@ export function HeroSection() {
   return (
     <section
       id="beranda"
-      className="relative pt-28 pb-16 sm:pt-36 sm:pb-24 lg:pt-40 lg:pb-28 bg-sand/55 bg-paper-texture overflow-hidden"
+      className="relative overflow-hidden bg-ivory pt-28 pb-12 sm:pt-32 sm:pb-16 lg:min-h-[790px] lg:pt-36 lg:pb-20"
     >
-      {/* Subtle warm radial wash */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -right-24 w-[480px] h-[480px] rounded-full bg-chili/[0.05] blur-3xl"
-      />
-
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* Editorial Copy Column */}
-          <div className="lg:col-span-7 lg:pr-6">
+      <div className="site-container relative">
+        <div className="grid items-center gap-9 lg:min-h-[620px] lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
+          <div className="relative z-10 lg:-mr-16 lg:py-8">
             <Reveal delay={0.05}>
-              <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.26em] text-terracotta font-semibold mb-5">
-                <MapPin className="w-3.5 h-3.5 text-chili" aria-hidden="true" />
-                <span>Arsip Kuliner Nusantara · Ragam Sambal Daerah</span>
-              </div>
+              <p className="eyebrow mb-5 inline-flex items-center gap-2">
+                <MapPin className="h-3.5 w-3.5 text-chili" aria-hidden="true" />
+                Peta rasa dari dapur Nusantara
+              </p>
             </Reveal>
 
-            <Reveal delay={0.14}>
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.65rem] xl:text-[4.1rem] font-normal leading-[1.08] tracking-tight text-charcoal mb-6">
-                Indonesia Punya Banyak Cerita.{' '}
-                <span className="italic text-chili block sm:inline">
-                  Setiap Sambal Punya Rasa.
-                </span>
+            <Reveal delay={0.12}>
+              <h1 className="mb-5 max-w-[820px] font-anton text-[clamp(4rem,8.4vw,7.7rem)] uppercase leading-[0.88] tracking-[-0.025em] text-chili">
+                <span className="block">Indonesia</span>
+                <span className="block">Punya Banyak</span>
+                <span className="block text-charcoal">Cerita</span>
               </h1>
             </Reveal>
 
-            <Reveal delay={0.22}>
-              <p className="text-base sm:text-lg text-charcoal/80 leading-relaxed max-w-xl mb-8">
+            <Reveal delay={0.2}>
+              <div className="mb-6 flex items-end gap-4 sm:gap-6">
+                <span className="font-handwritten -rotate-3 text-3xl leading-none text-chili sm:text-4xl lg:text-5xl">
+                  Setiap Sambal Punya Rasa.
+                </span>
+                <span className="mb-1 hidden h-px flex-1 bg-chili/45 sm:block" aria-hidden="true" />
+              </div>
+              <p className="mb-7 max-w-[440px] text-sm leading-7 text-charcoal/75 sm:text-base">
                 {brandConfig.heroSubcopy}
               </p>
             </Reveal>
 
-            <Reveal delay={0.3}>
-              <div className="flex flex-wrap items-center gap-4 mb-10">
+            <Reveal delay={0.27}>
+              <div className="mb-8 flex flex-wrap items-center gap-3">
                 <a
                   href="#jelajahi"
-                  className="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-chili text-ivory text-sm font-semibold tracking-wide hover:bg-terracotta transition-all shadow-sm hover:shadow-md focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-chili"
+                  className="inline-flex min-h-12 items-center gap-3 bg-chili px-6 text-sm font-semibold tracking-wide text-ivory shadow-sm transition hover:-translate-y-0.5 hover:bg-terracotta focus:outline-none focus-visible:ring-2 focus-visible:ring-chili focus-visible:ring-offset-2"
                 >
-                  Jelajahi Ragam Sambal
-                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                  Jelajahi ragam sambal
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
                 <a
                   href="#tentang"
-                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-charcoal/25 text-charcoal text-sm font-semibold hover:border-charcoal/60 hover:bg-ivory/70 transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-charcoal"
+                  className="inline-flex min-h-12 items-center gap-2 border border-charcoal/25 px-5 text-sm font-semibold text-charcoal transition hover:border-terracotta hover:text-terracotta focus:outline-none focus-visible:ring-2 focus-visible:ring-charcoal"
                 >
                   Kenali Dapur Laras
-                  <ArrowDownRight className="w-4 h-4 text-terracotta" aria-hidden="true" />
+                  <ArrowDownRight className="h-4 w-4 text-terracotta" aria-hidden="true" />
                 </a>
               </div>
             </Reveal>
 
-            <Reveal delay={0.38}>
-              <div className="pt-6 border-t border-gold/30 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-8">
-                <p className="font-display italic text-sm sm:text-base text-terracotta">
+            <Reveal delay={0.34}>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-terracotta/30 pt-4">
+                <p className="font-display text-lg italic text-terracotta">
                   “{brandConfig.tagline}”
                 </p>
-                <span className="text-xs uppercase tracking-[0.2em] text-charcoal/55">
-                  5 Karakter Daerah · Racikan Autentik
+                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-charcoal/55">
+                  5 racikan · 5 cerita daerah
                 </span>
               </div>
             </Reveal>
           </div>
 
-          {/* Layered Editorial Photography Column */}
-          <div className="lg:col-span-5 relative">
-            <div className="relative mx-auto max-w-md lg:max-w-none">
-              {/* Primary vertical editorial frame */}
-              <ImageReveal direction="up" delay={0.18} className="rounded-sm shadow-xl">
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-charcoal/5">
+          <div className="relative lg:pl-8">
+            <ImageReveal direction="up" delay={0.16}>
+              <figure className="relative">
+                <div className="absolute -bottom-5 -left-5 -right-5 -top-5 bg-ivory" aria-hidden="true" />
+                <div className="relative aspect-[0.82] overflow-hidden bg-sand">
                   <img
                     src="/images/story-nusantara.jpg"
-                    alt="Komposisi cabai rawit, bawang merah, serai, daun jeruk, dan ulekan batu vulkanik Nusantara"
-                    className="w-full h-full object-cover"
+                    alt="Cabai segar, bawang merah, rempah, dan cobek batu untuk racikan sambal Nusantara"
+                    className="h-full w-full object-cover object-center"
                     loading="eager"
+                    fetchPriority="high"
                   />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-charcoal/35 via-transparent to-transparent"
-                  />
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-ivory/90 text-[11px] uppercase tracking-[0.2em]">
-                    <span>Rempah &amp; Cobek Batu</span>
-                    <span>Nusantara</span>
-                  </div>
+                  <figcaption className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-4 bg-gradient-to-t from-charcoal/75 to-transparent px-5 pb-5 pt-16 text-ivory sm:px-7 sm:pb-7">
+                    <span className="max-w-[230px] text-[10px] font-semibold uppercase leading-relaxed tracking-[0.2em]">
+                      Bahan pilihan, diracik penuh perhatian
+                    </span>
+                    <span className="font-display text-sm italic text-ivory/85">
+                      01 / Nusantara
+                    </span>
+                  </figcaption>
                 </div>
-              </ImageReveal>
-
-              {/* Overlapping smaller secondary frame */}
-              <div className="hidden sm:block absolute -bottom-8 -left-10 w-44 md:w-48 bg-ivory p-2 shadow-lg border border-gold/25">
-                <ImageReveal direction="left" delay={0.35}>
-                  <div className="aspect-square overflow-hidden">
-                    <img
-                      src="/images/sambal-bajak.jpg"
-                      alt="Sambal Bajak khas Jawa dengan taburan bawang goreng dalam mangkuk tanah liat"
-                      className="w-full h-full object-cover"
-                      loading="eager"
-                    />
-                  </div>
-                </ImageReveal>
-                <p className="mt-2 text-[10px] uppercase tracking-[0.18em] text-charcoal/70 text-center">
-                  Tekstur &amp; Aroma Asli
-                </p>
-              </div>
-            </div>
+              </figure>
+            </ImageReveal>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-9 -top-8 -z-0 hidden h-28 w-28 rounded-full border-[10px] border-chili lg:block"
+            />
           </div>
         </div>
       </div>

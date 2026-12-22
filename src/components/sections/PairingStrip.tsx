@@ -17,10 +17,10 @@ export function PairingStrip({ onSelectSambal }: PairingStripProps) {
   return (
     <aside
       aria-label="Panduan daerah dan padu padan sambal"
-      className="bg-terracotta text-ivory border-y border-gold/25 py-5 sm:py-6"
+      className="border-y border-ivory/20 bg-chili py-5 text-ivory sm:py-6"
     >
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.26em] text-gold font-semibold mb-3">
+      <div className="site-container">
+        <div className="mb-3 flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.26em] text-ivory">
           <UtensilsCrossed className="w-3.5 h-3.5" aria-hidden="true" />
           <span>Jejak Daerah &amp; Padu Padan Meja Makan</span>
         </div>
@@ -31,15 +31,15 @@ export function PairingStrip({ onSelectSambal }: PairingStripProps) {
               key={item.id}
               type="button"
               onClick={() => onSelectSambal(item)}
-              className="group text-left border-l border-gold/30 pl-3.5 hover:border-ivory transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+              className="group border-l border-ivory/25 pl-3.5 text-left transition-colors hover:border-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-ivory"
             >
-              <span className="block text-[10px] uppercase tracking-[0.2em] text-sand/75">
+              <span className="block text-[10px] uppercase tracking-[0.2em] text-ivory/70">
                 {item.origin}
               </span>
-              <span className="block font-display text-base text-ivory group-hover:text-sand transition-colors">
+              <span className="block font-display text-base text-ivory transition-colors group-hover:text-sand">
                 {item.name}
               </span>
-              <span className="block text-xs text-sand/80 mt-0.5">
+              <span className="mt-0.5 block text-xs text-ivory/85">
                 {PAIRINGS[item.id] ?? item.subtitle}
               </span>
             </button>

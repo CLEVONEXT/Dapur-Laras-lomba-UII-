@@ -24,14 +24,7 @@ export function Reveal({
     return <div className={className}>{children}</div>
   }
 
-  const initialOffset =
-    direction === 'up'
-      ? { y: yOffset, x: 0 }
-      : direction === 'left'
-        ? { x: -28, y: 0 }
-        : direction === 'right'
-          ? { x: 28, y: 0 }
-          : { x: 0, y: 0 }
+  const initialOffset = direction === 'none' ? { x: 0, y: 0 } : { x: 0, y: yOffset }
 
   return (
     <motion.div

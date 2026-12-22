@@ -46,7 +46,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'radial-gradient(circle at 50% 44%, rgba(166, 61, 47, 0.22) 0%, rgba(165, 139, 104, 0.08) 38%, rgba(41, 35, 30, 0) 70%)',
+                'radial-gradient(circle at 50% 44%, rgba(127, 32, 32, 0.22) 0%, rgba(255, 255, 255, 0.1) 38%, rgba(28, 28, 28, 0) 70%)',
             }}
           />
 
@@ -55,7 +55,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 opacity-20"
             style={{
-              backgroundImage: 'radial-gradient(rgba(244, 235, 221, 0.14) 1px, transparent 0)',
+              backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 0)',
               backgroundSize: '28px 28px',
             }}
           />
@@ -74,7 +74,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
               initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="text-[11px] uppercase tracking-[0.32em] text-gold font-medium mb-3"
+              className="mb-3 text-[11px] font-medium uppercase tracking-[0.32em] text-ivory/75"
             >
               A Taste of Nusantara
             </motion.p>
@@ -92,14 +92,14 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
               initial={prefersReduced ? { scaleX: 1 } : { scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ duration: 0.65, delay: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="w-16 h-px bg-gold/60 mb-4"
+              className="mb-4 h-px w-16 bg-ivory/60"
             />
 
             <motion.p
               initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.85, ease: [0.22, 1, 0.36, 1] }}
-              className="font-display italic text-base sm:text-lg text-sand/90"
+              className="font-display text-base italic text-ivory/90 sm:text-lg"
             >
               “{brandConfig.tagline}”
             </motion.p>
@@ -109,7 +109,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
           <button
             type="button"
             onClick={handleDismiss}
-            className="absolute bottom-8 right-6 sm:bottom-10 sm:right-10 inline-flex items-center gap-1.5 text-xs uppercase tracking-[0.2em] text-sand/75 hover:text-ivory transition-colors px-3 py-2 rounded-full border border-gold/25 hover:border-gold/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+            className="absolute bottom-8 right-6 inline-flex items-center gap-1.5 rounded-full border border-ivory/25 px-3 py-2 text-xs uppercase tracking-[0.2em] text-ivory/75 transition-colors hover:border-ivory/60 hover:text-ivory focus:outline-none focus-visible:ring-2 focus-visible:ring-ivory sm:bottom-10 sm:right-10"
           >
             Lewati
             <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

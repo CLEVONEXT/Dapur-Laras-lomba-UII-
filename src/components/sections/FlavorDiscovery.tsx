@@ -1,9 +1,11 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { ArrowUpRight, Compass, Flame, MapPin, RotateCcw } from 'lucide-react'
+import { Compass, Flame, RotateCcw, ShoppingBag } from 'lucide-react'
 import {
   flavorTags,
   sambalProducts,
+  formatRupiah,
+  SIMULATED_PRICE,
   type FlavorTag,
   type SambalProduct,
 } from '../../data/sambal'
@@ -11,9 +13,10 @@ import { Reveal } from '../animation/Reveal'
 
 interface FlavorDiscoveryProps {
   onSelectSambal: (sambal: SambalProduct) => void
+  onAddToCart: (sambal: SambalProduct) => void
 }
 
-export function FlavorDiscovery({ onSelectSambal }: FlavorDiscoveryProps) {
+export function FlavorDiscovery({ onSelectSambal, onAddToCart }: FlavorDiscoveryProps) {
   const [selectedFlavor, setSelectedFlavor] = useState<FlavorTag | 'Semua'>('Semua')
 
   const filteredSambals = useMemo(() => {
@@ -29,23 +32,23 @@ export function FlavorDiscovery({ onSelectSambal }: FlavorDiscoveryProps) {
   }, [selectedFlavor])
 
   return (
-    <section id="karakter-rasa" className="py-20 sm:py-28 bg-sand/65 bg-paper-texture">
-      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-10 sm:mb-12">
+    <section id="karakter-rasa" className="section-padding bg-sand/65 bg-paper-texture">
+      <div className="site-container">
+        <div className="mb-10 grid grid-cols-1 items-end gap-8 sm:mb-12 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <Reveal>
-              <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.26em] text-terracotta font-semibold mb-3">
+              <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.26em] text-terracotta">
                 <Compass className="w-3.5 h-3.5 text-chili" aria-hidden="true" />
                 <span>Eksplorasi Cita Rasa</span>
               </div>
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-normal tracking-tight text-charcoal">
+              <h2 className="font-anton text-[clamp(3.2rem,6.6vw,6.2rem)] uppercase leading-[0.9] tracking-[-0.02em] text-chili">
                 Kenali Karakter Rasanya
               </h2>
             </Reveal>
           </div>
-          <div className="lg:col-span-6 lg:pt-6">
+          <div className="lg:col-span-5 lg:col-start-8">
             <Reveal delay={0.1}>
-              <p className="text-sm sm:text-base text-charcoal/80 leading-relaxed">
+              <p className="max-w-lg text-sm leading-relaxed text-charcoal/80 sm:text-base">
                 Setiap penikmat sambal punya selera berbeda—ada yang mencari kesegaran jeruk dan
                 serai, ada pula yang merindukan gurihnya tumisan atau sengatan rawit. Pilih karakter
                 rasa untuk menemukan sambal yang paling sesuai.
@@ -54,21 +57,20 @@ export function FlavorDiscovery({ onSelectSambal }: FlavorDiscoveryProps) {
           </div>
         </div>
 
-        {/* Interactive Flavor Chips */}
         <Reveal delay={0.15}>
           <div
             role="group"
             aria-label="Filter karakter rasa sambal"
-            className="flex items-center gap-2.5 overflow-x-auto no-scrollbar pb-2 sm:flex-wrap"
+            className="flex items-center gap-2 overflow-x-auto border-y border-charcoal/25 py-4 no-scrollbar sm:flex-wrap"
           >
             <button
               type="button"
               onClick={() => setSelectedFlavor('Semua')}
               aria-pressed={selectedFlavor === 'Semua'}
-              className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all border focus:outline-none focus-visible:ring-2 focus-visible:ring-chili ${
+              className={`shrink-0 border px-4 py-2.5 text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-chili sm:text-sm ${
                 selectedFlavor === 'Semua'
-                  ? 'bg-charcoal text-ivory border-charcoal shadow-sm'
-                  : 'bg-ivory/80 text-charcoal/80 border-gold/35 hover:border-charcoal/50'
+                  ? 'border-chili bg-chili text-ivory'
+                  : 'border-transparent bg-ivory/75 text-charcoal/80 hover:border-charcoal/35 hover:text-chili'
               }`}
             >
               Semua Karakter ({sambalProducts.length})
@@ -82,10 +84,10 @@ export function FlavorDiscovery({ onSelectSambal }: FlavorDiscoveryProps) {
                   type="button"
                   onClick={() => setSelectedFlavor(tag.id)}
                   aria-pressed={isSelected}
-                  className={`shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium transition-all border focus:outline-none focus-visible:ring-2 focus-visible:ring-chili ${
+                  className={`shrink-0 border px-4 py-2.5 text-xs font-semibold transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-chili sm:text-sm ${
                     isSelected
-                      ? 'bg-chili text-ivory border-chili shadow-sm'
-                      : 'bg-ivory/80 text-charcoal/80 border-gold/35 hover:border-chili/50 hover:text-chili'
+                      ? 'border-chili bg-chili text-ivory'
+                      : 'border-transparent bg-ivory/75 text-charcoal/80 hover:border-charcoal/35 hover:text-chili'
                   }`}
                 >
                   {tag.label}
@@ -94,20 +96,19 @@ export function FlavorDiscovery({ onSelectSambal }: FlavorDiscoveryProps) {
             })}
           </div>
 
-          <p className="mt-3 text-xs sm:text-sm italic text-terracotta/90 font-display">
+          <p className="font-handwritten mt-3 text-2xl text-chili sm:text-3xl">
             {activeNote}
           </p>
         </Reveal>
 
-        {/* Filtered Results */}
-        <div className="mt-8">
+        <div className="mt-10">
           <AnimatePresence mode="popLayout">
             {filteredSambals.length > 0 ? (
               <motion.div
                 layout
-                className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+                className="grid grid-cols-1 gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-12 lg:gap-x-10 lg:gap-y-16"
               >
-                {filteredSambals.map((item) => (
+                {filteredSambals.map((item, index) => (
                   <motion.article
                     key={item.id}
                     layout
@@ -115,13 +116,21 @@ export function FlavorDiscovery({ onSelectSambal }: FlavorDiscoveryProps) {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                    className="group bg-ivory border border-gold/25 p-4 flex flex-col justify-between hover:border-chili/40 transition-colors"
+                    className={`group flex flex-col ${
+                      index % 4 === 0
+                        ? 'lg:col-span-7'
+                        : index % 4 === 1
+                          ? 'lg:col-span-5 lg:pt-20'
+                          : index % 4 === 2
+                            ? 'lg:col-span-5'
+                            : 'lg:col-span-7 lg:pt-12'
+                    }`}
                   >
-                    <div>
+                    <div className="flex h-full flex-col">
                       <button
                         type="button"
                         onClick={() => onSelectSambal(item)}
-                        className="block w-full text-left overflow-hidden aspect-[16/10] bg-sand mb-4 focus:outline-none focus-visible:ring-2 focus-visible:ring-chili"
+                        className="relative mb-4 block aspect-[1.14] w-full overflow-hidden bg-ivory text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-chili sm:aspect-[1.28]"
                         aria-label={`Lihat detail ${item.name}`}
                       >
                         <img
@@ -130,12 +139,14 @@ export function FlavorDiscovery({ onSelectSambal }: FlavorDiscoveryProps) {
                           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                           loading="lazy"
                         />
+                        <span className="absolute left-4 top-4 bg-ivory px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-charcoal">
+                          {item.origin}
+                        </span>
                       </button>
 
-                      <div className="flex items-center justify-between gap-2 mb-1.5">
-                        <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.2em] text-terracotta font-semibold">
-                          <MapPin className="w-3 h-3 text-chili" aria-hidden="true" />
-                          {item.origin}
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-terracotta">
+                          {item.island}
                         </span>
                         <span className="inline-flex items-center gap-0.5 text-[11px] text-charcoal/70">
                           <Flame className="w-3 h-3 text-chili fill-chili/80" aria-hidden="true" />
@@ -143,7 +154,7 @@ export function FlavorDiscovery({ onSelectSambal }: FlavorDiscoveryProps) {
                         </span>
                       </div>
 
-                      <h3 className="font-display text-xl font-normal text-charcoal mb-1.5">
+                      <h3 className="mb-1.5 font-anton text-3xl uppercase leading-none text-charcoal sm:text-4xl">
                         <button
                           type="button"
                           onClick={() => onSelectSambal(item)}
@@ -152,34 +163,47 @@ export function FlavorDiscovery({ onSelectSambal }: FlavorDiscoveryProps) {
                           {item.name}
                         </button>
                       </h3>
-                      <p className="text-xs sm:text-sm text-charcoal/75 leading-relaxed mb-4">
+                      <p className="mb-3 font-display text-sm italic text-terracotta sm:text-base">
                         {item.subtitle}
                       </p>
-                    </div>
+                      <p className="mb-5 text-xs leading-relaxed text-charcoal/75 sm:text-sm">
+                        {item.description}
+                      </p>
 
-                    <div className="pt-3 border-t border-gold/20 flex items-center justify-between gap-2">
-                      <div className="flex flex-wrap gap-1">
+                    <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-charcoal/25 pt-3">
+                      <div className="flex flex-wrap gap-1.5">
                         {item.flavorProfile.slice(0, 2).map((tag) => (
                           <span
                             key={tag}
-                            className={`text-[10px] px-2 py-0.5 rounded-full ${
+                            className={`text-[10px] px-2 py-1 ${
                               tag === selectedFlavor
-                                ? 'bg-chili/15 text-chili font-semibold'
-                                : 'bg-sand text-charcoal/75'
+                                ? 'bg-chili text-ivory font-semibold'
+                                : 'bg-sand text-charcoal/80'
                             }`}
                           >
                             {tag}
                           </span>
                         ))}
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => onSelectSambal(item)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-chili hover:text-terracotta"
-                      >
-                        Lihat
-                        <ArrowUpRight className="w-3.5 h-3.5" aria-hidden="true" />
-                      </button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="text-right">
+                          <span className="block text-[9px] uppercase tracking-wider text-charcoal/50">
+                            Simulasi
+                          </span>
+                          <span className="block whitespace-nowrap text-xs font-semibold text-charcoal">
+                            {formatRupiah(SIMULATED_PRICE)}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => onAddToCart(item)}
+                          aria-label={`Tambah ${item.name} ke keranjang`}
+                          className="inline-flex h-10 w-10 items-center justify-center bg-chili text-ivory transition-colors hover:bg-terracotta"
+                        >
+                          <ShoppingBag className="w-4 h-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
                     </div>
                   </motion.article>
                 ))}

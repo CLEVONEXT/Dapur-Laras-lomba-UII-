@@ -1,16 +1,36 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
-import { Flame, Info, MapPin, MessageCircle, Package, Scale, X } from 'lucide-react'
-import { brandConfig, type SambalProduct } from '../../data/sambal'
+import {
+  Flame,
+  Info,
+  MapPin,
+  MessageCircle,
+  Minus,
+  Package,
+  Plus,
+  Scale,
+  ShoppingBag,
+  X,
+} from 'lucide-react'
+import {
+  brandConfig,
+  formatRupiah,
+  SIMULATED_PRICE,
+  type SambalProduct,
+} from '../../data/sambal'
 
 interface SambalDetailProps {
   sambal: SambalProduct | null
   onClose: () => void
+  onAddToCart: (sambal: SambalProduct, quantity: number) => void
 }
 
-export function SambalDetail({ sambal, onClose }: SambalDetailProps) {
+export function SambalDetail({ sambal, onClose, onAddToCart }: SambalDetailProps) {
+  const [quantity, setQuantity] = useState(1)
+
   useEffect(() => {
     if (!sambal) return
+    setQuantity(1)
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
@@ -169,35 +189,77 @@ export function SambalDetail({ sambal, onClose }: SambalDetailProps) {
                 </div>
 
                 {/* Ordering CTA */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-4 border-t border-gold/25">
-                  {brandConfig.whatsappNumber ? (
-                    <a
-                      href={`https://wa.me/${brandConfig.whatsappNumber}?text=${encodeURIComponent(
-                        `Halo Dapur Laras, saya tertarik mengetahui ketersediaan ${sambal.name}.`
-                      )}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-chili text-ivory text-sm font-semibold hover:bg-terracotta transition-colors"
+                <div className="flex flex-col gap-4 pt-4 border-t border-gold/25">
+                  <div className="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                      <span className="block text-[10px] uppercase tracking-[0.18em] text-terracotta">
+                        Perkiraan harga / jar
+                      </span>
+                      <strong className="font-display text-2xl text-charcoal">
+                        {formatRupiah(SIMULATED_PRICE)}
+                      </strong>
+                      <span className="ml-2 text-[10px] text-charcoal/55">harga simulasi</span>
+                    </div>
+                    <div className="inline-flex items-center rounded-full border border-gold/35 bg-sand/40">
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+                        aria-label="Kurangi jumlah produk"
+                        className="flex h-10 w-10 items-center justify-center text-charcoal hover:text-chili"
+                      >
+                        <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <span className="w-8 text-center text-sm font-semibold" aria-live="polite">
+                        {quantity}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setQuantity((current) => current + 1)}
+                        aria-label="Tambah jumlah produk"
+                        className="flex h-10 w-10 items-center justify-center text-charcoal hover:text-chili"
+                      >
+                        <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <button
+                      type="button"
+                      onClick={() => onAddToCart(sambal, quantity)}
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-chili px-6 py-3 text-sm font-semibold text-ivory transition-colors hover:bg-terracotta"
                     >
-                      <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                      Pesan Varian Ini
-                    </a>
-                  ) : (
-                    <a
-                      href="#kontak"
-                      onClick={onClose}
-                      className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-chili text-ivory text-sm font-semibold hover:bg-terracotta transition-colors"
-                    >
-                      <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                      Tanya Ketersediaan
-                    </a>
-                  )}
+                      <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+                      Tambah ke Keranjang
+                    </button>
+                    {brandConfig.whatsappNumber ? (
+                      <a
+                        href={`https://wa.me/${brandConfig.whatsappNumber}?text=${encodeURIComponent(
+                          `Halo Dapur Laras, saya tertarik mengetahui ketersediaan ${sambal.name}.`
+                        )}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2 rounded-full border border-terracotta/40 px-5 py-3 text-sm font-semibold text-terracotta transition-colors hover:bg-terracotta hover:text-ivory"
+                      >
+                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                        Pesan Varian Ini
+                      </a>
+                    ) : (
+                      <a
+                        href="#kontak"
+                        onClick={onClose}
+                        className="inline-flex items-center justify-center gap-2 rounded-full border border-terracotta/40 px-5 py-3 text-sm font-semibold text-terracotta transition-colors hover:bg-terracotta hover:text-ivory"
+                      >
+                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                        Tanya Ketersediaan
+                      </a>
+                    )}
+                  </div>
                   <span className="inline-flex items-center gap-1.5 text-[11px] text-charcoal/60">
-                    <Info className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                    <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     Harga &amp; stok resmi dikonfirmasi langsung oleh Dapur Laras
                   </span>
+                  </div>
                 </div>
-              </div>
             </div>
           </motion.div>
         </motion.div>
