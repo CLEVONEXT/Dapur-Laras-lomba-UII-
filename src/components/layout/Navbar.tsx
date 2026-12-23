@@ -57,7 +57,10 @@ export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: N
   })
 
   useEffect(() => {
-    const resetOnClick = () => {
+    const resetOnClick = (event: MouseEvent) => {
+      const target = event.target
+      if (!(target instanceof Element) || !target.closest('a[href^="#"]')) return
+
       canCompactOnScroll.current = false
       setIsCompact(false)
     }

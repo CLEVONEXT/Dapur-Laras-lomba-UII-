@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import { type SambalProduct } from './data/sambal'
-import { SplashScreen } from './components/ui/SplashScreen'
 import { SearchOverlay } from './components/ui/SearchOverlay'
 import { Navbar } from './components/layout/Navbar'
 import { MobileBottomBar } from './components/layout/MobileBottomBar'
@@ -28,13 +27,6 @@ const SECTION_IDS = [
 ]
 
 export default function App() {
-  const [showSplash, setShowSplash] = useState(() => {
-    try {
-      return sessionStorage.getItem('dapur-laras-splash-seen') !== '1'
-    } catch {
-      return true
-    }
-  })
   const [activeSection, setActiveSection] = useState('beranda')
   const [selectedSambal, setSelectedSambal] = useState<SambalProduct | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -69,15 +61,6 @@ export default function App() {
   }
 
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0)
-
-  const handleSplashComplete = () => {
-    setShowSplash(false)
-    try {
-      sessionStorage.setItem('dapur-laras-splash-seen', '1')
-    } catch {
-      // Ignore storage errors in private browsing
-    }
-  }
 
   // Keyboard shortcut Ctrl+K / Cmd+K to open search
   useEffect(() => {
@@ -135,8 +118,6 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
-        {showSplash && <SplashScreen onComplete={handleSplashComplete} />}
-
         <Navbar
           activeSection={activeSection}
           onOpenSearch={() => setSearchOpen(true)}
