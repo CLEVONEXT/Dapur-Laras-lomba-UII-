@@ -1,51 +1,64 @@
 import { useCallback, useEffect, useState } from 'react'
 import { MotionConfig } from 'motion/react'
 import { type SambalProduct } from './data/sambal'
+import { LanguageProvider } from './i18n/LanguageContext'
 import { SearchOverlay } from './components/ui/SearchOverlay'
 import { Navbar } from './components/layout/Navbar'
 import { MobileBottomBar } from './components/layout/MobileBottomBar'
 import { Footer } from './components/layout/Footer'
 import { HeroSection } from './components/sections/HeroSection'
-import { PairingStrip } from './components/sections/PairingStrip'
-import { SambalExplorer } from './components/sections/SambalExplorer'
-import { RegionalStory } from './components/sections/RegionalStory'
-import { FlavorDiscovery } from './components/sections/FlavorDiscovery'
-import { BrandValues } from './components/sections/BrandValues'
-import { GallerySection } from './components/sections/GallerySection'
+import { ProductCollection } from './components/sections/ProductCollection'
+import Showcase from './components/sections/Showcase'
+import { StorySection } from './components/sections/StorySection'
+import { WhySection } from './components/sections/WhySection'
+import { ServingSection } from './components/sections/ServingSection'
+import { PackagingSection } from './components/sections/PackagingSection'
+import { MapSection } from './components/sections/MapSection'
 import { ContactSection } from './components/sections/ContactSection'
 import { SambalDetail } from './components/product/SambalDetail'
 import { CartDrawer, type CartItem } from './components/ui/CartDrawer'
+import SplashScreen from './components/splash/SplashScreen'
 
 const SECTION_IDS = [
   'beranda',
-  'jelajahi',
+  'koleksi',
+  'pengalaman',
   'cerita',
-  'karakter-rasa',
-  'tentang',
-  'galeri',
+  'keunggulan',
+  'pengiriman',
+  'lokasi',
   'kontak',
 ]
 
-export default function App() {
+function Website() {
   const [activeSection, setActiveSection] = useState('beranda')
   const [selectedSambal, setSelectedSambal] = useState<SambalProduct | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [cartOpen, setCartOpen] = useState(false)
+  const [splashOpen, setSplashOpen] = useState(() => {
+    try {
+      return !sessionStorage.getItem('dapurLarasIntroSeen')
+    } catch {
+      return true
+    }
+  })
   const [cartItems, setCartItems] = useState<CartItem[]>([])
+
   const closeSambalDetail = useCallback(() => setSelectedSambal(null), [])
 
-  const addToCart = (sambal: SambalProduct, quantity = 1) => {
+  const addToCart = (sambal: SambalProduct, quantity = 1, openDrawer = false) => {
     setCartItems((current) => {
       const existing = current.find((item) => item.sambal.id === sambal.id)
       if (existing) {
         return current.map((item) =>
           item.sambal.id === sambal.id
             ? { ...item, quantity: item.quantity + quantity }
-            : item
+            : item,
         )
       }
       return [...current, { sambal, quantity }]
     })
+    if (openDrawer) setCartOpen(true)
   }
 
   const changeCartQuantity = (id: string, quantity: number) => {
@@ -54,20 +67,17 @@ export default function App() {
       return
     }
     setCartItems((current) =>
-      current.map((item) =>
-        item.sambal.id === id ? { ...item, quantity } : item
-      )
+      current.map((item) => (item.sambal.id === id ? { ...item, quantity } : item)),
     )
   }
 
   const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0)
 
-  // Keyboard shortcut Ctrl+K / Cmd+K to open search
   useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault()
-        setSearchOpen((prev) => !prev)
+    const onKeyDown = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault()
+        setSearchOpen((previous) => !previous)
       }
     }
     window.addEventListener('keydown', onKeyDown)
@@ -79,15 +89,14 @@ export default function App() {
     const visibilityMap = new Map<string, number>()
 
     SECTION_IDS.forEach((id) => {
-      const el = document.getElementById(id)
-      if (!el) return
+      const element = document.getElementById(id)
+      if (!element) return
 
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
             visibilityMap.set(id, entry.isIntersecting ? entry.intersectionRatio : 0)
           })
-
           let bestId = activeSection
           let bestRatio = 0
           visibilityMap.forEach((ratio, sectionId) => {
@@ -96,28 +105,24 @@ export default function App() {
               bestId = sectionId
             }
           })
-          if (bestRatio > 0) {
-            setActiveSection(bestId)
-          }
+          if (bestRatio > 0) setActiveSection(bestId)
         },
         {
-          rootMargin: '-20% 0px -45% 0px',
-          threshold: [0, 0.15, 0.35, 0.6],
-        }
+          rootMargin: '-18% 0px -48% 0px',
+          threshold: [0, 0.12, 0.3, 0.6],
+        },
       )
-
-      observer.observe(el)
+      observer.observe(element)
       observers.push(observer)
     })
 
-    return () => {
-      observers.forEach((obs) => obs.disconnect())
-    }
+    return () => observers.forEach((observer) => observer.disconnect())
   }, [])
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex flex-col bg-ivory text-charcoal">
+      <SplashScreen onFinished={() => setSplashOpen(false)} />
+      <div className="flex min-h-screen flex-col bg-ivory text-charcoal">
         <Navbar
           activeSection={activeSection}
           onOpenSearch={() => setSearchOpen(true)}
@@ -127,40 +132,33 @@ export default function App() {
 
         <main className="flex-1">
           <HeroSection />
-          <PairingStrip onSelectSambal={setSelectedSambal} />
-          <SambalExplorer
-            onSelectSambal={setSelectedSambal}
-            onAddToCart={(sambal) => {
-              addToCart(sambal)
-              setCartOpen(true)
-            }}
+          <ProductCollection
+            onDetail={setSelectedSambal}
+            onAddToCart={(product) => addToCart(product, 1, true)}
+            onOrder={() => undefined}
           />
-          <RegionalStory />
-          <FlavorDiscovery
-            onSelectSambal={setSelectedSambal}
-            onAddToCart={(sambal) => {
-              addToCart(sambal)
-              setCartOpen(true)
-            }}
+          <Showcase
+            onDetail={setSelectedSambal}
+            onAddToCart={(product) => addToCart(product, 1, true)}
+            paused={searchOpen || cartOpen || Boolean(selectedSambal) || splashOpen}
           />
-          <BrandValues />
-          <GallerySection />
+          <StorySection />
+          <WhySection />
+          <ServingSection />
+          <PackagingSection />
+          <MapSection />
           <ContactSection />
         </main>
 
         <Footer />
-
-        {/* Mobile Glassmorphic Nusantara Bottom Bar */}
         <MobileBottomBar activeSection={activeSection} />
 
-        {/* Global Search Overlay */}
         <SearchOverlay
           isOpen={searchOpen}
           onClose={() => setSearchOpen(false)}
           onSelectSambal={setSelectedSambal}
         />
 
-        {/* Product Detail Spotlight Modal */}
         <SambalDetail
           sambal={selectedSambal}
           onClose={closeSambalDetail}
@@ -177,12 +175,18 @@ export default function App() {
           onClose={() => setCartOpen(false)}
           onQuantityChange={changeCartQuantity}
           onRemove={(id) =>
-            setCartItems((current) =>
-              current.filter((item) => item.sambal.id !== id)
-            )
+            setCartItems((current) => current.filter((item) => item.sambal.id !== id))
           }
         />
       </div>
     </MotionConfig>
+  )
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <Website />
+    </LanguageProvider>
   )
 }

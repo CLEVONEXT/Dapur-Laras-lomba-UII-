@@ -7,6 +7,7 @@ import {
   SIMULATED_PRICE,
   type SambalProduct,
 } from '../../data/sambal'
+import { useLanguage } from '../../i18n/LanguageContext'
 
 export interface CartItem {
   sambal: SambalProduct
@@ -28,6 +29,8 @@ export function CartDrawer({
   onQuantityChange,
   onRemove,
 }: CartDrawerProps) {
+  const { language, t, pick } = useLanguage()
+
   useEffect(() => {
     if (!isOpen) return
     const handleKey = (event: KeyboardEvent) => {
@@ -41,21 +44,18 @@ export function CartDrawer({
     }
   }, [isOpen, onClose])
 
-  const subtotal = items.reduce(
-    (total, item) => total + SIMULATED_PRICE * item.quantity,
-    0
-  )
+  const subtotal = items.reduce((total, item) => total + SIMULATED_PRICE * item.quantity, 0)
 
   const checkoutMessage = [
-    `Halo ${brandConfig.name}, saya tertarik memesan:`,
+    t('whatsapp.cartIntro'),
     ...items.map(
       (item) =>
-        `- ${item.sambal.name} x${item.quantity} (perkiraan ${formatRupiah(
-          SIMULATED_PRICE * item.quantity
-        )})`
+        `- ${pick(item.sambal.name)} x${item.quantity} (${formatRupiah(
+          SIMULATED_PRICE * item.quantity,
+        )})`,
     ),
-    `Perkiraan total: ${formatRupiah(subtotal)}`,
-    'Mohon konfirmasi ketersediaan, harga, dan ongkos kirim.',
+    `${t('cart.total')}: ${formatRupiah(subtotal)}`,
+    t('whatsapp.cartOutro'),
   ].join('\n')
 
   return (
@@ -69,108 +69,100 @@ export function CartDrawer({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-[60] bg-charcoal/55 backdrop-blur-sm"
+          className="fixed inset-0 z-[80] bg-charcoal/65 backdrop-blur-sm"
         >
           <motion.aside
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
             onClick={(event) => event.stopPropagation()}
-            className="absolute right-0 top-0 h-full w-full max-w-md bg-ivory border-l border-gold/30 shadow-2xl flex flex-col"
+            className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-brown/15 bg-paper shadow-2xl"
           >
-            <header className="h-20 px-5 sm:px-7 border-b border-gold/25 flex items-center justify-between">
+            <header className="flex items-center justify-between border-b border-brown/15 px-5 py-5 sm:px-7">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.24em] text-terracotta font-semibold">
-                  Pesanan Konsep
+                <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-terracotta">
+                  {t('cart.eyebrow')}
                 </p>
-                <h2 id="cart-title" className="font-display text-2xl text-charcoal">
-                  Keranjang Saya
+                <h2 id="cart-title" className="mt-1 font-display text-3xl leading-none">
+                  {t('cart.title')}
                 </h2>
               </div>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Tutup keranjang"
-                className="w-10 h-10 rounded-full border border-gold/35 flex items-center justify-center hover:bg-sand transition-colors"
+                aria-label={t('cart.close')}
+                className="grid h-10 w-10 place-items-center rounded-full border border-brown/15 hover:bg-sand"
               >
-                <X className="w-5 h-5" />
+                <X className="h-4 w-4" aria-hidden="true" />
               </button>
             </header>
 
-            <div className="flex-1 overflow-y-auto px-5 sm:px-7 py-6">
+            <div className="flex-1 overflow-y-auto px-5 py-6 sm:px-7">
               {items.length === 0 ? (
-                <div className="h-full min-h-72 flex flex-col items-center justify-center text-center">
-                  <div className="w-14 h-14 rounded-full bg-sand flex items-center justify-center mb-4">
-                    <ShoppingBag className="w-6 h-6 text-gold" />
+                <div className="flex h-full min-h-72 flex-col items-center justify-center text-center">
+                  <div className="mb-4 grid h-14 w-14 place-items-center rounded-full bg-sand">
+                    <ShoppingBag className="h-5 w-5 text-terracotta" aria-hidden="true" />
                   </div>
-                  <h3 className="font-display text-xl text-charcoal mb-2">
-                    Keranjang masih kosong
-                  </h3>
-                  <p className="text-sm text-charcoal/65 max-w-xs mb-6">
-                    Jelajahi ragam sambal dan tambahkan varian yang paling sesuai dengan selera Anda.
+                  <h3 className="font-display text-2xl">{t('cart.emptyTitle')}</h3>
+                  <p className="mb-6 mt-2 max-w-xs text-sm leading-6 text-brown">
+                    {t('cart.emptyBody')}
                   </p>
-                  <a
-                    href="#jelajahi"
-                    onClick={onClose}
-                    className="px-5 py-2.5 rounded-full bg-chili text-ivory text-sm font-semibold"
-                  >
-                    Jelajahi Sambal
-                  </a>
+                  <button type="button" onClick={onClose} className="brand-button">
+                    {t('cart.browse')}
+                  </button>
                 </div>
               ) : (
-                <ul className="divide-y divide-gold/20">
+                <ul className="divide-y divide-brown/15">
                   {items.map(({ sambal, quantity }) => (
-                    <li key={sambal.id} className="py-5 flex gap-4 first:pt-0">
-                      <div className="w-20 h-20 shrink-0 overflow-hidden border border-gold/20 bg-sand">
+                    <li key={sambal.id} className="flex gap-4 py-5 first:pt-0">
+                      <div className="jar-stage h-24 w-20 shrink-0">
                         <img
-                          src={sambal.image}
-                          alt={sambal.name}
-                          className="w-full h-full object-cover"
+                          src={sambal.jarImage}
+                          alt={pick(sambal.name)}
+                          className="jar-image h-full w-full"
                         />
                       </div>
-                      <div className="flex-1 min-w-0">
+                      <div className="min-w-0 flex-1">
                         <div className="flex justify-between gap-3">
                           <div>
-                            <p className="text-[10px] uppercase tracking-[0.18em] text-terracotta">
-                              {sambal.origin}
+                            <p className="font-mono text-[8px] uppercase tracking-[0.14em] text-terracotta">
+                              {pick(sambal.origin)}
                             </p>
-                            <h3 className="font-display text-lg text-charcoal">
-                              {sambal.name}
+                            <h3 className="mt-1 font-display text-xl leading-none">
+                              {pick(sambal.name)}
                             </h3>
                           </div>
                           <button
                             type="button"
                             onClick={() => onRemove(sambal.id)}
-                            aria-label={`Hapus ${sambal.name}`}
-                            className="w-8 h-8 text-charcoal/50 hover:text-chili"
+                            aria-label={`${t('cart.remove')} ${pick(sambal.name)}`}
+                            className="grid h-8 w-8 place-items-center text-brown/55 hover:text-chili"
                           >
-                            <Trash2 className="w-4 h-4 mx-auto" />
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
                           </button>
                         </div>
                         <div className="mt-3 flex items-center justify-between">
-                          <div className="inline-flex items-center border border-gold/35 rounded-full">
+                          <div className="inline-flex items-center rounded-full border border-brown/20">
                             <button
                               type="button"
                               onClick={() => onQuantityChange(sambal.id, quantity - 1)}
-                              aria-label={`Kurangi ${sambal.name}`}
-                              className="w-8 h-8 flex items-center justify-center"
+                              aria-label={`${t('product.minus')} ${pick(sambal.name)}`}
+                              className="grid h-8 w-8 place-items-center"
                             >
-                              <Minus className="w-3 h-3" />
+                              <Minus className="h-3 w-3" aria-hidden="true" />
                             </button>
-                            <span className="w-8 text-center text-sm font-semibold">
-                              {quantity}
-                            </span>
+                            <span className="w-8 text-center text-xs font-bold">{quantity}</span>
                             <button
                               type="button"
                               onClick={() => onQuantityChange(sambal.id, quantity + 1)}
-                              aria-label={`Tambah ${sambal.name}`}
-                              className="w-8 h-8 flex items-center justify-center"
+                              aria-label={`${t('product.plus')} ${pick(sambal.name)}`}
+                              className="grid h-8 w-8 place-items-center"
                             >
-                              <Plus className="w-3 h-3" />
+                              <Plus className="h-3 w-3" aria-hidden="true" />
                             </button>
                           </div>
-                          <p className="text-sm font-semibold text-charcoal">
+                          <p className="text-sm font-bold">
                             {formatRupiah(SIMULATED_PRICE * quantity)}
                           </p>
                         </div>
@@ -182,40 +174,27 @@ export function CartDrawer({
             </div>
 
             {items.length > 0 && (
-              <footer className="border-t border-gold/25 bg-sand/45 px-5 sm:px-7 py-5">
-                <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm text-charcoal/70">Subtotal</span>
-                  <strong className="font-display text-xl text-charcoal">
+              <footer className="border-t border-brown/15 bg-sand/40 px-5 py-5 sm:px-7">
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="text-sm text-brown">{t('cart.subtotal')}</span>
+                  <strong className="font-display text-2xl font-normal">
                     {formatRupiah(subtotal)}
                   </strong>
                 </div>
-                <div className="mb-2 flex items-center justify-between border-t border-terracotta/20 pt-2">
-                  <span className="text-sm font-semibold text-charcoal">Perkiraan total</span>
-                  <strong className="font-display text-xl text-charcoal">
-                    {formatRupiah(subtotal)}
-                  </strong>
-                </div>
-                <p className="mb-4 text-[10px] text-charcoal/60">
-                  Harga simulasi. Konfirmasi harga resmi, stok, dan ongkos kirim sebelum pembayaran.
+                <p className="mb-4 text-[10px] leading-4 text-brown/70">{t('cart.priceNote')}</p>
+                <a
+                  href={`https://wa.me/${brandConfig.whatsappNumber}?text=${encodeURIComponent(
+                    checkoutMessage,
+                  )}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="brand-button w-full"
+                >
+                  {t('cart.checkout')}
+                </a>
+                <p className="mt-3 text-center font-mono text-[9px] uppercase tracking-[0.12em] text-brown/55">
+                  {language === 'id' ? 'Kontak contoh' : 'Sample contact'} · {t('cart.continue')}
                 </p>
-                {brandConfig.whatsappNumber ? (
-                  <a
-                    href={`https://wa.me/${brandConfig.whatsappNumber}?text=${encodeURIComponent(checkoutMessage)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full h-12 rounded-full bg-chili text-ivory flex items-center justify-center text-sm font-semibold hover:bg-terracotta transition-colors"
-                  >
-                    Lanjut ke WhatsApp
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    disabled
-                    className="w-full h-12 rounded-full bg-terracotta/70 text-ivory text-sm font-semibold disabled:cursor-not-allowed"
-                  >
-                    WhatsApp Menunggu Konfirmasi
-                  </button>
-                )}
               </footer>
             )}
           </motion.aside>

@@ -1,0 +1,9 @@
+.dapur-splash video {
+  filter: saturate(0.94) contrast(1.03);
+}
+
+@media (max-width: 640px) {
+  .dapur-splash video {
+    object-position: center;
+  }
+}

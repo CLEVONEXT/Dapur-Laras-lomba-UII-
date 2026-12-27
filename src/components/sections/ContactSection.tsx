@@ -1,121 +1,84 @@
 import { AtSign, Clock, MapPin, MessageCircle } from 'lucide-react'
 import { brandConfig } from '../../data/sambal'
-import { Reveal } from '../animation/Reveal'
+import { useLanguage } from '../../i18n/LanguageContext'
+import { SlideReveal } from '../animation/SlideReveal'
 
 export function ContactSection() {
-  const hasWhatsapp = Boolean(brandConfig.whatsappNumber)
-  const whatsappHref = hasWhatsapp
-    ? `https://wa.me/${brandConfig.whatsappNumber}?text=${encodeURIComponent(
-        `Halo ${brandConfig.name}, saya ingin menanyakan koleksi sambal Nusantara yang tersedia.`
-      )}`
-    : undefined
+  const { t } = useLanguage()
+  const whatsappHref = `https://wa.me/${brandConfig.whatsappNumber}?text=${encodeURIComponent(
+    t('whatsapp.general'),
+  )}`
 
   return (
-    <section id="kontak" className="section-padding border-t border-gold/25 bg-ivory">
+    <section id="kontak" className="section-padding border-t border-brown/15 bg-ivory">
       <div className="site-container">
-        <div className="grid grid-cols-1 overflow-hidden bg-sand/65 lg:grid-cols-12">
-          {/* Left Conversion Copy */}
-          <div className="px-7 py-9 sm:px-10 sm:py-12 lg:col-span-7 lg:px-14 lg:py-16">
-            <Reveal>
-              <p className="text-[11px] uppercase tracking-[0.28em] text-terracotta font-semibold mb-3">
-                Pemesanan &amp; Informasi Resmi
-              </p>
-              <h2 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium leading-[1.02] tracking-tight text-charcoal mb-4">
-                Temukan Sambal Favoritmu.
+        <div className="noise-surface relative overflow-hidden rounded-[1.8rem] border border-brown/15 bg-[#efe2cf] p-6 sm:rounded-[2.8rem] sm:p-10 lg:p-14">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-chili/10"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -left-14 h-64 w-64 rounded-full bg-terracotta/10"
+          />
+          <div className="relative z-10 grid gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-16">
+            <SlideReveal direction="left" distance={48} parallax={false}>
+              <p className="eyebrow">{t('contact.eyebrow')}</p>
+              <h2 className="editorial-title mt-4 max-w-[650px] !text-[clamp(3.3rem,7vw,6.6rem)]">
+                {t('contact.title')} <em>{t('contact.titleAccent')}</em>
               </h2>
-              <p className="text-sm sm:text-base text-charcoal/80 leading-relaxed max-w-xl mb-8">
-                Jelajahi kekayaan rasa Nusantara dan nikmati sambal pilihan dari Dapur Laras.
-                Hubungi kami untuk informasi ketersediaan varian, pilihan kemasan, serta pemesanan
-                langsung.
-              </p>
+              <p className="mt-6 max-w-[520px] text-sm leading-7 text-brown">{t('contact.body')}</p>
 
-              <div className="flex flex-wrap items-center gap-4">
-                {whatsappHref ? (
+              <div className="mt-8 flex flex-col items-start gap-3">
+                <a
+                  href={whatsappHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="brand-button"
+                >
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  {t('contact.cta')}
+                </a>
+                <p className="text-[11px] leading-5 text-brown/70">{t('contact.ctaNote')}</p>
+              </div>
+            </SlideReveal>
+
+            <SlideReveal direction="right" distance={42} delay={0.08}>
+              <div className="grid content-center gap-3 sm:grid-cols-2">
+                <div className="rounded-[1.3rem] border border-white/50 bg-paper/60 p-5 backdrop-blur-sm">
+                  <AtSign className="mb-4 h-4 w-4 text-chili" aria-hidden="true" />
+                  <span className="block font-mono text-[8px] uppercase tracking-[0.14em] text-brown/65">
+                    {t('contact.instagram')}
+                  </span>
                   <a
-                    href={whatsappHref}
+                    href={brandConfig.instagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-chili text-ivory text-sm font-semibold tracking-wide hover:bg-terracotta transition-colors shadow-sm"
+                    className="mt-1 inline-block font-display text-2xl leading-none hover:text-chili"
                   >
-                    <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                    Pesan Sekarang
+                    {brandConfig.instagramHandle}
                   </a>
-                ) : (
-                  <a
-                    href="#jelajahi"
-                    className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-chili text-ivory text-sm font-semibold tracking-wide hover:bg-terracotta transition-colors shadow-sm"
-                  >
-                    <MessageCircle className="w-4 h-4" aria-hidden="true" />
-                    Jelajahi Koleksi
-                  </a>
-                )}
+                </div>
 
-                <span className="text-xs text-charcoal/65">
-                  {hasWhatsapp
-                    ? 'Terhubung langsung ke WhatsApp resmi Dapur Laras'
-                    : 'Nomor WhatsApp resmi akan ditautkan setelah konfirmasi pemilik usaha'}
-                </span>
+                <div className="rounded-[1.3rem] border border-white/50 bg-paper/60 p-5 backdrop-blur-sm">
+                  <MapPin className="mb-4 h-4 w-4 text-chili" aria-hidden="true" />
+                  <span className="block font-mono text-[8px] uppercase tracking-[0.14em] text-brown/65">
+                    {t('contact.addressTitle')}
+                  </span>
+                  <p className="mt-1 text-sm font-semibold leading-5 text-charcoal">
+                    {t('contact.addressBody')}
+                  </p>
+                </div>
+
+                <div className="rounded-[1.3rem] border border-white/50 bg-paper/60 p-5 backdrop-blur-sm sm:col-span-2">
+                  <Clock className="mb-4 h-4 w-4 text-chili" aria-hidden="true" />
+                  <span className="block font-mono text-[8px] uppercase tracking-[0.14em] text-brown/65">
+                    {t('contact.hoursTitle')}
+                  </span>
+                  <p className="mt-1 text-sm leading-6 text-charcoal/78">{t('contact.hoursBody')}</p>
+                </div>
               </div>
-            </Reveal>
-          </div>
-
-          {/* Right Contact Metadata */}
-          <div className="border-t border-charcoal/15 bg-ivory px-7 py-9 text-charcoal sm:px-10 sm:py-12 lg:col-span-5 lg:border-l lg:border-t-0 lg:px-10 lg:py-14">
-            <Reveal delay={0.12}>
-              <dl className="space-y-6 text-sm">
-                <div className="flex items-start gap-3.5">
-                  <MessageCircle
-                    className="w-4 h-4 text-chili shrink-0 mt-1"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <dt className="mb-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-charcoal">
-                      WhatsApp
-                    </dt>
-                    <dd className="text-charcoal">{brandConfig.whatsappDisplay}</dd>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <AtSign
-                    className="w-4 h-4 text-chili shrink-0 mt-1"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <dt className="mb-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-charcoal">
-                      Media Sosial
-                    </dt>
-                    <dd className="text-charcoal">{brandConfig.instagramHandle}</dd>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <MapPin
-                    className="w-4 h-4 text-chili shrink-0 mt-1"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <dt className="mb-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-charcoal">
-                      Lokasi
-                    </dt>
-                    <dd className="leading-relaxed text-charcoal">{brandConfig.address}</dd>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-3.5">
-                  <Clock
-                    className="w-4 h-4 text-chili shrink-0 mt-1"
-                    aria-hidden="true"
-                  />
-                  <div>
-                    <dt className="mb-0.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-charcoal">
-                      Jam Operasional
-                    </dt>
-                    <dd className="leading-relaxed text-charcoal">{brandConfig.hours}</dd>
-                  </div>
-                </div>
-              </dl>
-            </Reveal>
+            </SlideReveal>
           </div>
         </div>
       </div>

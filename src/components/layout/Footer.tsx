@@ -1,104 +1,111 @@
-import { brandConfig } from '../../data/sambal'
-import { BrandMark } from '../ui/BrandMark'
-import { navItems } from './Navbar'
-
-const mapEmbedUrl =
-  'https://maps.google.com/maps?q=-7.797%2C110.370&z=14&output=embed'
-const mapLinkUrl =
-  'https://www.google.com/maps/search/?api=1&query=-7.797%2C110.370'
+import { ArrowUpRight, AtSign, MapPin, MessageCircle } from 'lucide-react'
+import { brandConfig, navItems } from '../../data/sambal'
+import { useLanguage } from '../../i18n/LanguageContext'
+import { SlideReveal } from '../animation/SlideReveal'
 
 export function Footer() {
+  const { language, t } = useLanguage()
   const year = new Date().getFullYear()
 
   return (
-    <footer className="border-t border-ivory/25 bg-chili pt-16 pb-28 text-ivory md:pb-12">
-      <div className="site-container">
-        <div className="grid grid-cols-1 gap-10 border-b border-ivory/25 pb-12 md:grid-cols-2 lg:grid-cols-12">
-          {/* Brand Statement */}
-          <div className="lg:col-span-4">
-            <a href="#beranda" className="inline-flex items-center gap-3 mb-4">
-              <BrandMark className="h-9 w-9" />
-              <span className="font-display text-3xl font-medium text-ivory">
-                {brandConfig.name}
-              </span>
+    <footer className="relative overflow-hidden bg-charcoal pb-28 pt-14 text-paper md:pb-10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-44 left-1/2 h-96 w-[44rem] -translate-x-1/2 rounded-full bg-chili/20 blur-[110px]"
+      />
+      <div className="site-container relative">
+        <div className="grid gap-10 border-b border-white/12 pb-12 md:grid-cols-2 lg:grid-cols-12">
+          <SlideReveal direction="left" distance={40} parallax={false} className="lg:col-span-5">
+            <a href="#beranda" className="inline-flex items-center gap-3">
+              <img src="/logo.webp" alt="" className="h-10 w-10 object-contain" />
+              <span className="font-display text-3xl leading-none">Dapur Laras</span>
             </a>
-            <p className="mb-3 font-display text-lg italic text-ivory/90">
-              “{brandConfig.tagline}”
+            <p className="mt-5 max-w-sm font-display text-2xl italic leading-[1.1] text-paper/85">
+              “{t('hero.titleLead')} {t('hero.titleAccent')}”
             </p>
-            <p className="max-w-sm text-xs leading-relaxed text-ivory/80 sm:text-sm">
-              Merayakan keragaman sambal daerah Indonesia dengan bahan pilihan, racikan otentik,
-              dan kisah kuliner Nusantara.
+            <p className="mt-4 max-w-sm text-xs leading-6 text-paper/55">{t('footer.desc')}</p>
+            <p className="mt-5 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[#e2b578]">
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              {t('topbar.note')}
             </p>
-          </div>
+          </SlideReveal>
 
-          {/* Navigation */}
-          <div className="lg:col-span-2">
-            <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-ivory">
-              Navigasi
+          <SlideReveal
+            direction="up"
+            distance={34}
+            delay={0.06}
+            parallax={false}
+            className="lg:col-span-3"
+          >
+            <h3 className="mb-4 font-mono text-[9px] font-medium uppercase tracking-[0.17em] text-[#e2b578]">
+              {t('footer.explore')}
             </h3>
-            <ul className="space-y-2.5 text-sm">
+            <ul className="space-y-3 text-sm">
               {navItems.map((item) => (
                 <li key={item.id}>
                   <a
-                    href={item.href}
-                    className="text-ivory/85 transition-colors hover:text-sand"
+                    href={`#${item.id}`}
+                    className="inline-flex items-center gap-1.5 text-paper/68 hover:text-paper"
                   >
-                    {item.label}
+                    {language === 'id' ? item.idLabel : item.enLabel}
+                    <ArrowUpRight className="h-3 w-3 opacity-45" aria-hidden="true" />
                   </a>
                 </li>
               ))}
-            </ul>
-          </div>
-
-          {/* Contact Summary */}
-          <div className="lg:col-span-3">
-            <h3 className="mb-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-ivory">
-              Terhubung
-            </h3>
-            <ul className="space-y-2.5 text-sm text-ivory/85">
-              <li>Instagram: {brandConfig.instagramHandle}</li>
-              <li className="text-xs leading-relaxed text-ivory/75">
-                {brandConfig.whatsappDisplay}
+              <li>
+                <a href="#pengalaman" className="text-paper/68 hover:text-paper">
+                  {language === 'id' ? 'Pengalaman 3D' : '3D experience'}
+                </a>
               </li>
             </ul>
-          </div>
-          <section aria-labelledby="footer-map-title" className="lg:col-span-3">
-            <p className="mb-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-ivory/70">
-              Simulasi · Yogyakarta
-            </p>
-            <div className="mb-3 flex items-baseline justify-between gap-2">
-              <h2 id="footer-map-title" className="font-display text-xl font-medium text-ivory">
-                Temukan Kami
-              </h2>
+          </SlideReveal>
+
+          <SlideReveal
+            direction="right"
+            distance={40}
+            delay={0.12}
+            parallax={false}
+            className="lg:col-span-4"
+          >
+            <h3 className="mb-4 font-mono text-[9px] font-medium uppercase tracking-[0.17em] text-[#e2b578]">
+              {t('footer.contact')}
+            </h3>
+            <div className="space-y-3 text-sm text-paper/68">
               <a
-                href={mapLinkUrl}
+                href={`https://wa.me/${brandConfig.whatsappNumber}?text=${encodeURIComponent(
+                  t('whatsapp.general'),
+                )}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="shrink-0 text-[10px] font-semibold text-ivory underline decoration-ivory/50 underline-offset-4 transition-colors hover:text-sand"
+                className="flex items-center gap-2 hover:text-paper"
               >
-                Buka di Maps
+                <MessageCircle className="h-4 w-4 text-[#e2b578]" aria-hidden="true" />
+                WhatsApp
               </a>
+              <a
+                href={brandConfig.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 hover:text-paper"
+              >
+                <AtSign className="h-4 w-4 text-[#e2b578]" aria-hidden="true" />
+                {brandConfig.instagramHandle}
+              </a>
+              <p className="pt-2 text-xs leading-6 text-paper/48">{t('footer.note')}</p>
+              <p className="font-mono text-[9px] uppercase tracking-[0.13em] text-paper/35">
+                {t('footer.admin')} · {language === 'id' ? 'Kontak & peta simulasi' : 'Sample contact & map'}
+              </p>
             </div>
-            <div className="aspect-square overflow-hidden border border-ivory/25 bg-white">
-              <iframe
-                title="Google Maps simulasi Yogyakarta"
-                src={mapEmbedUrl}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="block h-full w-full border-0"
-              />
-            </div>
-            <p className="mt-2 text-[10px] leading-relaxed text-ivory/65">
-              Lokasi simulasi, bukan alamat resmi.
-            </p>
-          </section>
+          </SlideReveal>
         </div>
 
-        <div className="flex flex-col items-center justify-between gap-4 pt-8 text-xs text-ivory/75 sm:flex-row">
+        <div className="flex flex-col gap-3 pt-7 text-[10px] text-paper/42 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            &copy; {year} {brandConfig.name}. Seluruh hak cipta dilindungi.
+            © {year} Dapur Laras. {t('footer.rights')}
           </p>
-          <p className="tracking-wide">Modern Nusantara Editorial · Sambal Autentik Indonesia</p>
+          <p className="font-mono uppercase tracking-[0.14em]">
+            {t('brand.tagline')} · Indonesia
+          </p>
         </div>
       </div>
     </footer>

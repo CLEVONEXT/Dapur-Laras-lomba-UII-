@@ -1,103 +1,172 @@
-import { ArrowDownRight, ArrowRight, MapPin } from 'lucide-react'
-import { brandConfig } from '../../data/sambal'
-import { Reveal } from '../animation/Reveal'
-import { ImageReveal } from '../animation/ImageReveal'
+import { ArrowDownRight, ArrowUpRight, Pin } from 'lucide-react'
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
+import { useRef } from 'react'
+import { useLanguage } from '../../i18n/LanguageContext'
 
 export function HeroSection() {
+  const { t } = useLanguage()
+  const reduced = useReducedMotion()
+  const sectionRef = useRef<HTMLElement>(null)
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ['start start', 'end start'],
+  })
+  const imageY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 64])
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : -28])
+  const imageScale = useTransform(scrollYProgress, [0, 1], [1, reduced ? 1 : 1.04])
+  const copyX = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : -20])
+  const artX = useTransform(scrollYProgress, [0, 1], [0, reduced ? 0 : 24])
+  const ease = [0.22, 1, 0.36, 1] as const
+
   return (
     <section
+      ref={sectionRef}
       id="beranda"
-      className="relative overflow-hidden bg-ivory pt-28 pb-12 sm:pt-32 sm:pb-16 lg:min-h-[790px] lg:pt-36 lg:pb-20"
+      className="noise-surface relative overflow-hidden pb-16 pt-28 sm:pt-36 lg:min-h-[860px] lg:pb-20 lg:pt-40"
     >
-      <div className="site-container relative">
-        <div className="grid items-center gap-9 lg:min-h-[620px] lg:grid-cols-[1.12fr_0.88fr] lg:gap-12">
-          <div className="relative z-10 lg:-mr-16 lg:py-8">
-            <Reveal delay={0.05}>
-              <p className="eyebrow mb-5 inline-flex items-center gap-2">
-                <MapPin className="h-3.5 w-3.5 text-chili" aria-hidden="true" />
-                Peta rasa dari dapur Nusantara
-              </p>
-            </Reveal>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-[18vw] top-20 h-[42rem] w-[42rem] rounded-full bg-[radial-gradient(circle_at_35%_30%,rgba(196,154,86,.26),rgba(188,90,55,.1)_42%,transparent_70%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-32 top-[30rem] h-72 w-72 rotate-12 rounded-[42%_58%_68%_32%/40%_44%_56%_60%] border border-terracotta/20"
+      />
 
-            <Reveal delay={0.12}>
-              <h1 className="mb-5 max-w-[820px] font-anton text-[clamp(4rem,8.4vw,7.7rem)] uppercase leading-[0.88] tracking-[-0.025em] text-chili">
-                <span className="block">Indonesia</span>
-                <span className="block">Punya Banyak</span>
-                <span className="block text-charcoal">Cerita</span>
-              </h1>
-            </Reveal>
+      <div className="site-container relative z-10">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.02fr_0.98fr] lg:gap-8">
+          <motion.div style={{ y: copyY, x: copyX }} className="relative z-20 lg:pr-8">
+            <motion.p
+              initial={reduced ? false : { opacity: 0, x: -22 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.75, delay: reduced ? 0 : 0.2, ease }}
+              className="eyebrow mb-7"
+            >
+              {t('hero.eyebrow')}
+            </motion.p>
 
-            <Reveal delay={0.2}>
-              <div className="mb-6 flex items-end gap-4 sm:gap-6">
-                <span className="font-handwritten -rotate-3 text-3xl leading-none text-chili sm:text-4xl lg:text-5xl">
-                  Setiap Sambal Punya Rasa.
-                </span>
-                <span className="mb-1 hidden h-px flex-1 bg-chili/45 sm:block" aria-hidden="true" />
-              </div>
-              <p className="mb-7 max-w-[440px] text-sm leading-7 text-charcoal/75 sm:text-base">
-                {brandConfig.heroSubcopy}
-              </p>
-            </Reveal>
+            <motion.h1
+              initial={reduced ? false : { opacity: 0, x: -36 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.95, delay: reduced ? 0 : 0.3, ease }}
+              className="editorial-title max-w-[760px] text-charcoal"
+            >
+              <span className="block">{t('hero.titleLead')}</span>
+              <em className="block lg:ml-[0.42em]">{t('hero.titleAccent')}</em>
+              <span className="mt-2 block max-w-[640px] font-sans text-[clamp(1.1rem,2.2vw,1.65rem)] font-medium leading-tight tracking-[-0.04em] text-brown lg:ml-[0.36em]">
+                {t('hero.titleTail')}
+              </span>
+            </motion.h1>
 
-            <Reveal delay={0.27}>
-              <div className="mb-8 flex flex-wrap items-center gap-3">
-                <a
-                  href="#jelajahi"
-                  className="inline-flex min-h-12 items-center gap-3 bg-chili px-6 text-sm font-semibold tracking-wide text-ivory shadow-sm transition hover:-translate-y-0.5 hover:bg-terracotta focus:outline-none focus-visible:ring-2 focus-visible:ring-chili focus-visible:ring-offset-2"
-                >
-                  Jelajahi ragam sambal
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
-                <a
-                  href="#tentang"
-                  className="inline-flex min-h-12 items-center gap-2 border border-charcoal/25 px-5 text-sm font-semibold text-charcoal transition hover:border-terracotta hover:text-terracotta focus:outline-none focus-visible:ring-2 focus-visible:ring-charcoal"
-                >
-                  Kenali Dapur Laras
-                  <ArrowDownRight className="h-4 w-4 text-terracotta" aria-hidden="true" />
-                </a>
-              </div>
-            </Reveal>
+            <motion.p
+              initial={reduced ? false : { opacity: 0, x: -24 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.85, delay: reduced ? 0 : 0.48, ease }}
+              className="mt-7 max-w-[520px] text-sm leading-7 text-brown sm:text-[15px]"
+            >
+              {t('hero.intro')}
+            </motion.p>
 
-            <Reveal delay={0.34}>
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-terracotta/30 pt-4">
-                <p className="font-display text-lg italic text-terracotta">
-                  “{brandConfig.tagline}”
+            <motion.div
+              initial={reduced ? false : { opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.8, delay: reduced ? 0 : 0.6, ease }}
+              className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
+            >
+              <a href="#koleksi" className="brand-button">
+                {t('hero.cta')}
+                <ArrowDownRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+              <a href="#cerita" className="ghost-button">
+                {t('hero.secondary')}
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            </motion.div>
+
+            <motion.div
+              initial={reduced ? false : { opacity: 0, x: -18 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.9, delay: reduced ? 0 : 0.78, ease }}
+              className="mt-11 flex max-w-[520px] items-start gap-4 border-t border-brown/20 pt-5"
+            >
+              <span className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full border border-brown/25 font-mono text-[9px] text-brown">
+                <Pin className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-display text-lg leading-tight text-charcoal sm:text-xl">
+                  “{t('hero.quote')}”
                 </p>
-                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-charcoal/55">
-                  5 racikan · 5 cerita daerah
-                </span>
+                <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.16em] text-brown/70">
+                  {t('hero.quoteLabel')}
+                </p>
               </div>
-            </Reveal>
-          </div>
+            </motion.div>
+          </motion.div>
 
-          <div className="relative lg:pl-8">
-            <ImageReveal direction="up" delay={0.16}>
-              <figure className="relative">
-                <div className="absolute -bottom-5 -left-5 -right-5 -top-5 bg-ivory" aria-hidden="true" />
-                <div className="relative aspect-[0.82] overflow-hidden bg-sand">
-                  <img
-                    src="/images/story-nusantara.jpg"
-                    alt="Cabai segar, bawang merah, rempah, dan cobek batu untuk racikan sambal Nusantara"
-                    className="h-full w-full object-cover object-center"
-                    loading="eager"
-                    fetchPriority="high"
-                  />
-                  <figcaption className="absolute bottom-0 left-0 right-0 flex items-end justify-between gap-4 bg-gradient-to-t from-charcoal/75 to-transparent px-5 pb-5 pt-16 text-ivory sm:px-7 sm:pb-7">
-                    <span className="max-w-[230px] text-[10px] font-semibold uppercase leading-relaxed tracking-[0.2em]">
-                      Bahan pilihan, diracik penuh perhatian
-                    </span>
-                    <span className="font-display text-sm italic text-ivory/85">
-                      01 / Nusantara
-                    </span>
-                  </figcaption>
+          <motion.div
+            style={{ y: imageY, x: artX }}
+            className="relative mx-auto w-full max-w-[640px] lg:-mr-4"
+          >
+            <motion.figure
+              initial={reduced ? false : { opacity: 0, x: 42 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 1, delay: reduced ? 0 : 0.25, ease }}
+              className="relative"
+            >
+              <div className="grid grid-cols-[0.72fr_1fr] gap-3 sm:gap-4">
+                <div className="relative mt-10 sm:mt-20">
+                  <div className="aspect-[3/4] overflow-hidden rounded-[1.4rem] bg-sand shadow-lift sm:rounded-[2rem]">
+                    <motion.img
+                      style={{ scale: imageScale }}
+                      src="/images/story-nusantara.jpg"
+                      alt={t('story.imageAlt')}
+                      className="h-full w-full object-cover object-center"
+                      loading="eager"
+                      fetchPriority="high"
+                    />
+                  </div>
+                  <div className="absolute -bottom-5 -left-4 hidden w-44 sm:block">
+                    <div className="rounded-2xl border border-brown/15 bg-chili p-4 text-paper shadow-lift">
+                      <p className="font-display text-[1.15rem] leading-[0.95]">
+                        {t('hero.cardCaption')}
+                      </p>
+                    </div>
+                  </div>
                 </div>
-              </figure>
-            </ImageReveal>
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -right-9 -top-8 -z-0 hidden h-28 w-28 rounded-full border-[10px] border-chili lg:block"
-            />
-          </div>
+
+                <div className="relative">
+                  <div className="jar-stage aspect-[4/5] p-2 sm:p-5">
+                    <img
+                      src="/3d/botol-bajak.webp"
+                      alt="Sambal Bajak Dapur Laras"
+                      className="jar-image h-full w-full rotate-[3deg] transition-transform duration-700"
+                      loading="eager"
+                    />
+                    <span
+                      className="pointer-events-none absolute inset-x-8 bottom-4 h-7 rounded-[50%] bg-charcoal/12 blur-lg"
+                      aria-hidden="true"
+                    />
+                    <span className="pointer-events-none absolute left-1/2 top-3 hidden -translate-x-1/2 rounded-full border border-brown/15 bg-paper/80 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.14em] text-brown backdrop-blur-md sm:block">
+                      {t('hero.eyebrow')}
+                    </span>
+                  </div>
+
+
+
+                  <div className="absolute -right-2 -top-5 sm:-right-6">
+                    <div className="organic-blob bg-paper px-4 py-4 text-center shadow-lift sm:px-5 sm:py-5">
+                      <img src="/logo.webp" alt="" className="mx-auto h-10 w-10 object-contain sm:h-12 sm:w-12" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <figcaption className="mt-5 flex items-center justify-between gap-4 pl-[24%] font-mono text-[9px] uppercase tracking-[0.15em] text-brown/65">
+                <span>{t('hero.origin')}</span>
+                <span>{t('hero.scroll')} ↓</span>
+              </figcaption>
+            </motion.figure>
+          </motion.div>
         </div>
       </div>
     </section>
