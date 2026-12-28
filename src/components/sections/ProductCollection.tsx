@@ -34,7 +34,7 @@ function productHref(product: SambalProduct) {
 }
 
 export function ProductCollection({ onDetail, onAddToCart, onOrder }: ProductCollectionProps) {
-  const { language, t, pick } = useLanguage()
+  const { t, pick } = useLanguage()
 
   return (
     <section id="koleksi" className="section-padding relative overflow-hidden bg-paper">
@@ -133,10 +133,9 @@ export function ProductCollection({ onDetail, onAddToCart, onOrder }: ProductCol
                             {t('collection.from')}
                           </p>
                           <p className="mt-0.5 text-sm font-bold text-charcoal">
-                            {formatRupiah(product.price ?? 68000)}
-                          </p>
-                          <p className="mt-0.5 font-mono text-[8px] font-normal uppercase tracking-wider text-brown/55">
-                            {language === 'id' ? 'harga simulasi' : 'simulated price'}
+                            {product.price !== null
+                              ? formatRupiah(product.price)
+                              : t('product.priceOnRequest')}
                           </p>
                         </div>
                         <button

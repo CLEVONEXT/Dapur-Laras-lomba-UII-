@@ -569,14 +569,17 @@ export default function Showcase({ onDetail, onAddToCart, paused = false }: Show
                     type="button"
                     onClick={() => onAddToCart(product)}
                     aria-label={`${t('collection.add')} ${pick(product.name)}`}
-                    className="grid min-h-12 w-full place-items-center rounded-full border border-white/20 px-5 text-paper hover:bg-white/10 sm:w-12"
+                    className="inline-grid h-12 w-full shrink-0 place-items-center rounded-full border border-white/20 p-0 text-paper hover:bg-white/10 sm:w-12"
                   >
                     <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
               <p className="font-mono text-[9px] uppercase tracking-[0.13em] text-paper/42">
-                {t('collection.from')} · {formatRupiah(product.price ?? 68000)}
+                {t('collection.from')} ·{' '}
+                {product.price !== null
+                  ? formatRupiah(product.price)
+                  : t('product.priceOnRequest')}
               </p>
             </div>
           </div>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
-import { MotionConfig } from 'motion/react'
+import { AnimatePresence, motion, MotionConfig } from 'motion/react'
+import { ArrowUp } from 'lucide-react'
 import { type SambalProduct } from './data/sambal'
 import { LanguageProvider } from './i18n/LanguageContext'
 import { SearchOverlay } from './components/ui/SearchOverlay'
@@ -43,6 +44,7 @@ function Website() {
     }
   })
   const [cartItems, setCartItems] = useState<CartItem[]>([])
+  const [showBackToTop, setShowBackToTop] = useState(false)
 
   const closeSambalDetail = useCallback(() => setSelectedSambal(null), [])
 
@@ -119,6 +121,17 @@ function Website() {
     return () => observers.forEach((observer) => observer.disconnect())
   }, [])
 
+  useEffect(() => {
+    const updateVisibility = () => setShowBackToTop(window.scrollY > 400)
+    updateVisibility()
+    window.addEventListener('scroll', updateVisibility, { passive: true })
+    return () => window.removeEventListener('scroll', updateVisibility)
+  }, [])
+
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   return (
     <MotionConfig reducedMotion="user">
       <SplashScreen onFinished={() => setSplashOpen(false)} />
@@ -152,6 +165,24 @@ function Website() {
 
         <Footer />
         <MobileBottomBar activeSection={activeSection} />
+
+        <AnimatePresence>
+          {showBackToTop && (
+            <motion.button
+              type="button"
+              onClick={scrollToTop}
+              initial={{ opacity: 0, scale: 0.8, y: 12 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.8, y: 12 }}
+              transition={{ duration: 0.2 }}
+              className="fixed bottom-24 right-4 z-50 grid h-12 w-12 place-items-center rounded-full border border-white/55 bg-chili text-paper shadow-lift backdrop-blur-md hover:bg-chili-dark md:bottom-6 md:right-6"
+              aria-label="Kembali ke atas"
+              title="Kembali ke atas"
+            >
+              <ArrowUp className="h-5 w-5" strokeWidth={2} aria-hidden="true" />
+            </motion.button>
+          )}
+        </AnimatePresence>
 
         <SearchOverlay
           isOpen={searchOpen}

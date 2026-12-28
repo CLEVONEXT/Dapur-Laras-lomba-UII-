@@ -15,7 +15,6 @@ import {
   brandConfig,
   flavorTags,
   formatRupiah,
-  SIMULATED_PRICE,
   type SambalProduct,
 } from '../../data/sambal'
 import { useLanguage } from '../../i18n/LanguageContext'
@@ -87,7 +86,7 @@ export function SambalDetail({ sambal, onClose, onAddToCart }: SambalDetailProps
             </button>
 
             <div className="grid lg:grid-cols-[0.9fr_1.1fr]">
-              <div className="relative">
+              <div className="relative lg:sticky lg:top-0 lg:self-start">
                 <span className="absolute left-5 top-5 z-10 inline-flex items-center gap-1.5 rounded-full border border-brown/15 bg-paper/70 px-3 py-1.5 font-mono text-[9px] uppercase tracking-[0.13em] text-brown backdrop-blur-md">
                   <MapPin className="h-3 w-3 text-chili" aria-hidden="true" />
                   {pick(sambal.origin)}
@@ -221,7 +220,9 @@ export function SambalDetail({ sambal, onClose, onAddToCart }: SambalDetailProps
                         {t('product.priceLabel')}
                       </span>
                       <strong className="mt-1 block font-display text-3xl font-normal text-charcoal">
-                        {formatRupiah(SIMULATED_PRICE * quantity)}
+                        {sambal.price !== null
+                          ? formatRupiah(sambal.price * quantity)
+                          : t('product.priceOnRequest')}
                       </strong>
                       <span className="text-[10px] text-brown/60">{t('product.priceNote')}</span>
                     </div>

@@ -92,9 +92,6 @@ export function Footer() {
                 {brandConfig.instagramHandle}
               </a>
               <p className="pt-2 text-xs leading-6 text-paper/48">{t('footer.note')}</p>
-              <p className="font-mono text-[9px] uppercase tracking-[0.13em] text-paper/35">
-                {t('footer.admin')} · {language === 'id' ? 'Kontak & peta simulasi' : 'Sample contact & map'}
-              </p>
             </div>
           </SlideReveal>
         </div>

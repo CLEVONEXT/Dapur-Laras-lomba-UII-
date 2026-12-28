@@ -153,7 +153,7 @@ export function HeroSection() {
 
 
 
-                  <div className="absolute -right-2 -top-5 sm:-right-6">
+                  <div className="absolute right-0 -top-5 2xl:-right-6">
                     <div className="organic-blob bg-paper px-4 py-4 text-center shadow-lift sm:px-5 sm:py-5">
                       <img src="/logo.webp" alt="" className="mx-auto h-10 w-10 object-contain sm:h-12 sm:w-12" />
                     </div>

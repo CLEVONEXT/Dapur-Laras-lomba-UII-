@@ -3,8 +3,6 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import {
   brandConfig,
-  formatRupiah,
-  SIMULATED_PRICE,
   type SambalProduct,
 } from '../../data/sambal'
 import { useLanguage } from '../../i18n/LanguageContext'
@@ -29,7 +27,7 @@ export function CartDrawer({
   onQuantityChange,
   onRemove,
 }: CartDrawerProps) {
-  const { language, t, pick } = useLanguage()
+  const { t, pick } = useLanguage()
 
   useEffect(() => {
     if (!isOpen) return
@@ -44,17 +42,9 @@ export function CartDrawer({
     }
   }, [isOpen, onClose])
 
-  const subtotal = items.reduce((total, item) => total + SIMULATED_PRICE * item.quantity, 0)
-
   const checkoutMessage = [
     t('whatsapp.cartIntro'),
-    ...items.map(
-      (item) =>
-        `- ${pick(item.sambal.name)} x${item.quantity} (${formatRupiah(
-          SIMULATED_PRICE * item.quantity,
-        )})`,
-    ),
-    `${t('cart.total')}: ${formatRupiah(subtotal)}`,
+    ...items.map((item) => `- ${pick(item.sambal.name)} x${item.quantity}`),
     t('whatsapp.cartOutro'),
   ].join('\n')
 
@@ -121,6 +111,11 @@ export function CartDrawer({
                           src={sambal.jarImage}
                           alt={pick(sambal.name)}
                           className="jar-image h-full w-full"
+                          style={
+                            sambal.id === 'sambal-matah'
+                              ? { transform: 'translateX(-24px) scale(1.4, 1.2)' }
+                              : undefined
+                          }
                         />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -163,7 +158,7 @@ export function CartDrawer({
                             </button>
                           </div>
                           <p className="text-sm font-bold">
-                            {formatRupiah(SIMULATED_PRICE * quantity)}
+                            {t('product.priceOnRequest')}
                           </p>
                         </div>
                       </div>
@@ -177,8 +172,8 @@ export function CartDrawer({
               <footer className="border-t border-brown/15 bg-sand/40 px-5 py-5 sm:px-7">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-sm text-brown">{t('cart.subtotal')}</span>
-                  <strong className="font-display text-2xl font-normal">
-                    {formatRupiah(subtotal)}
+                  <strong className="max-w-[13rem] text-right text-xs font-semibold">
+                    {t('product.priceOnRequest')}
                   </strong>
                 </div>
                 <p className="mb-4 text-[10px] leading-4 text-brown/70">{t('cart.priceNote')}</p>
@@ -192,9 +187,6 @@ export function CartDrawer({
                 >
                   {t('cart.checkout')}
                 </a>
-                <p className="mt-3 text-center font-mono text-[9px] uppercase tracking-[0.12em] text-brown/55">
-                  {language === 'id' ? 'Kontak contoh' : 'Sample contact'} · {t('cart.continue')}
-                </p>
               </footer>
             )}
           </motion.aside>

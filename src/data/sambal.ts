@@ -48,8 +48,6 @@ export interface SambalProduct {
   available: boolean | null
 }
 
-export const SIMULATED_PRICE = 68000
-
 export function formatRupiah(value: number) {
   return new Intl.NumberFormat('id-ID', {
     style: 'currency',
@@ -62,9 +60,7 @@ export const brandConfig = {
   name: 'Dapur Laras',
   instagramHandle: '@dapurlaras.id',
   instagramUrl: 'https://instagram.com/dapurlaras.id',
-  /** Placeholder kontak — perbarui dengan nomor resmi Dapur Laras. */
-  whatsappNumber: '6281230000000',
-  whatsappDisplay: '+62 812-3000-0000 (contoh)',
+  whatsappNumber: '123456',
   map: {
     locationName: 'Yogyakarta',
     query: 'Yogyakarta, Indonesia',
@@ -411,9 +407,9 @@ export const navItems = [
 ]
 
 export const mapInfo = {
-  title: { id: 'Dari dapur kami di Yogyakarta', en: 'From our kitchen in Yogyakarta' },
+  title: { id: 'Dari Yogyakarta untuk Nusantara', en: 'From Yogyakarta to the archipelago' },
   description: {
-    id: 'Titik peta ini adalah lokasi simulasi untuk keperluan demonstrasi. Alamat resmi Dapur Laras akan dipublikasikan setelah konfirmasi pemilik usaha.',
-    en: 'This map pin is a demonstration location. The official Dapur Laras address will be published once confirmed by the business owner.',
+    id: 'Dapur Laras menghadirkan sambal khas Nusantara dari Yogyakarta. Hubungi kami untuk informasi pemesanan dan pengiriman.',
+    en: 'Dapur Laras brings the flavours of Nusantara to your table from Yogyakarta. Contact us for ordering and delivery information.',
   },
 }

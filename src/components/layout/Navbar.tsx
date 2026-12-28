@@ -57,6 +57,15 @@ export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: N
     return language === 'id' ? item.idLabel : item.enLabel
   }
 
+  const activeNavSection =
+    activeSection === 'pengalaman'
+      ? 'koleksi'
+      : activeSection === 'pengiriman'
+        ? 'keunggulan'
+        : activeSection === 'kontak'
+          ? 'lokasi'
+          : activeSection
+
   const transition = reduced ? { duration: 0 } : { duration: 0.48, ease: EASE }
 
   return (
@@ -116,7 +125,7 @@ export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: N
               className="ml-auto hidden items-center gap-0.5 lg:flex"
             >
               {navItems.map((item) => {
-                const isActive = activeSection === item.id
+                const isActive = activeNavSection === item.id
                 return (
                   <a
                     key={item.id}
@@ -127,9 +136,9 @@ export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: N
                     {navLabel(item.id)}
                     {isActive && (
                       <motion.span
-                        layoutId="active-nav-dot"
-                        className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-chili"
-                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                        layoutId="active-nav-indicator"
+                        className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-chili"
+                        transition={reduced ? { duration: 0 } : { duration: 0.45, ease: EASE }}
                       />
                     )}
                   </a>
