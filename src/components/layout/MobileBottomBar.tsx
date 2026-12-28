@@ -18,7 +18,7 @@ export function MobileBottomBar({ activeSection }: MobileBottomBarProps) {
 
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.65rem,env(safe-area-inset-bottom))] md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.65rem,env(safe-area-inset-bottom))] lg:hidden"
       role="navigation"
       aria-label={t('nav.mobileTitle')}
     >

@@ -214,7 +214,7 @@ function Website() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.8, y: 12 }}
               transition={{ duration: 0.2 }}
-              className="fixed bottom-24 right-4 z-50 grid h-12 w-12 place-items-center rounded-full border border-white/55 bg-chili text-paper shadow-lift backdrop-blur-md hover:bg-chili-dark md:bottom-6 md:right-6"
+              className="fixed bottom-24 right-4 z-50 grid h-12 w-12 place-items-center rounded-full border border-white/55 bg-chili text-paper shadow-lift backdrop-blur-md hover:bg-chili-dark lg:bottom-6 lg:right-6"
               aria-label="Kembali ke atas"
               title="Kembali ke atas"
             >

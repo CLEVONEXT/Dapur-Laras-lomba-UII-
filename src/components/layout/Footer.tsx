@@ -9,7 +9,7 @@ export function Footer() {
   const whatsappUrl = buildWhatsAppUrl(t('whatsapp.general'))
 
   return (
-    <footer className="relative overflow-hidden bg-charcoal pb-28 pt-14 text-paper md:pb-10">
+    <footer className="relative overflow-hidden bg-charcoal pb-28 pt-14 text-paper lg:pb-10">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-44 left-1/2 h-96 w-[44rem] -translate-x-1/2 rounded-full bg-chili/20 blur-[110px]"
