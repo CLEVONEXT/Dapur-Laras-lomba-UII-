@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'motion/react'
 import {
+  AtSign,
   Check,
   MapPin,
   MessageCircle,
@@ -13,6 +14,7 @@ import {
 } from 'lucide-react'
 import {
   brandConfig,
+  buildWhatsAppUrl,
   flavorTags,
   formatRupiah,
   type SambalProduct,
@@ -47,11 +49,11 @@ export function SambalDetail({ sambal, onClose, onAddToCart }: SambalDetailProps
     }
   }, [sambal, onClose])
 
-  const orderUrl = sambal
-    ? `https://wa.me/${brandConfig.whatsappNumber}?text=${encodeURIComponent(
-      `${t('whatsapp.product')} ${sambal.name[language]} (${quantity} ${t('cart.item')}).`,
-    )}`
-    : '#'
+  const whatsappUrl = sambal
+    ? buildWhatsAppUrl(
+        `${t('whatsapp.product')} ${pick(sambal.name)} (${quantity} ${t('cart.item')}).`,
+      )
+    : null
 
   return (
     <AnimatePresence>
@@ -260,13 +262,17 @@ export function SambalDetail({ sambal, onClose, onAddToCart }: SambalDetailProps
                       {t('product.add')}
                     </button>
                     <a
-                      href={orderUrl}
+                      href={whatsappUrl ?? brandConfig.instagramUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="ghost-button flex-1"
                     >
-                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                      {t('product.order')}
+                      {whatsappUrl ? (
+                        <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <AtSign className="h-4 w-4" aria-hidden="true" />
+                      )}
+                      {whatsappUrl ? t('product.order') : t('product.orderInstagram')}
                     </a>
                   </div>
                 </div>

@@ -1,15 +1,16 @@
 @import "tailwindcss";
 
 @theme {
-  --color-ivory: #f7f1e6;
+  --color-ivory: #F6F3EB;
   --color-paper: #fcf8f0;
-  --color-sand: #ede2d2;
-  --color-chili: #8f1d1d;
-  --color-chili-dark: #641617;
-  --color-terracotta: #bc5a37;
+  --color-sand: #C9CAAC;
+  --color-sage: #869B7E;
+  --color-chili: #7F2020;
+  --color-chili-dark: #5F1919;
+  --color-terracotta: #586b52;
   --color-charcoal: #241c18;
   --color-brown: #6a4b3a;
-  --color-gold: #c49a56;
+  --color-gold: #C9CAAC;
 
   --font-display: "Instrument Serif", Georgia, serif;
   --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
@@ -36,7 +37,7 @@
     margin: 0;
     overflow-x: clip;
     background:
-      radial-gradient(circle at 8% 2%, rgb(188 90 55 / 8%), transparent 28rem),
+      radial-gradient(circle at 8% 2%, rgb(134 155 126 / 10%), transparent 28rem),
       var(--color-ivory);
     color: var(--color-charcoal);
     font-family: var(--font-sans);
@@ -184,7 +185,7 @@
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.01em;
-  box-shadow: 0 12px 28px -16px rgb(143 29 29 / 80%);
+  box-shadow: 0 12px 28px -16px rgb(127 32 32 / 80%);
 }
 
 .brand-button:hover {

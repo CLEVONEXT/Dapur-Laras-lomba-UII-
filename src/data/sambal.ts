@@ -71,6 +71,12 @@ export const brandConfig = {
   },
 }
 
+export function buildWhatsAppUrl(message: string) {
+  const number = brandConfig.whatsappNumber.replace(/\D/g, '')
+  if (number.length < 10 || number.length > 15) return null
+  return `https://wa.me/${number}?text=${encodeURIComponent(message)}`
+}
+
 export const flavorTags: FlavorTag[] = [
   {
     id: 'smoky',

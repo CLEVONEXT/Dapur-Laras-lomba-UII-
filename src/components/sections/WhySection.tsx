@@ -51,7 +51,7 @@ export function WhySection() {
               />
               <div className="relative">
                 <div className="mb-7 grid h-12 w-12 place-items-center rounded-full border border-white/15 bg-white/5">
-                  <Bike className="h-5 w-5 text-[#e2b578]" aria-hidden="true" />
+                  <Bike className="h-5 w-5 text-sand" aria-hidden="true" />
                 </div>
                 <p className="max-w-sm font-display text-[1.85rem] italic leading-[1.08] text-paper">
                   “{t('values.note')}”

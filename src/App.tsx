@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'motion/react'
 import { ArrowUp } from 'lucide-react'
 import { type SambalProduct } from './data/sambal'
@@ -9,16 +9,21 @@ import { MobileBottomBar } from './components/layout/MobileBottomBar'
 import { Footer } from './components/layout/Footer'
 import { HeroSection } from './components/sections/HeroSection'
 import { ProductCollection } from './components/sections/ProductCollection'
-import Showcase from './components/sections/Showcase'
 import { StorySection } from './components/sections/StorySection'
 import { WhySection } from './components/sections/WhySection'
 import { ServingSection } from './components/sections/ServingSection'
 import { PackagingSection } from './components/sections/PackagingSection'
 import { MapSection } from './components/sections/MapSection'
 import { ContactSection } from './components/sections/ContactSection'
-import { SambalDetail } from './components/product/SambalDetail'
 import { CartDrawer, type CartItem } from './components/ui/CartDrawer'
 import SplashScreen from './components/splash/SplashScreen'
+
+const Showcase = lazy(() => import('./components/sections/Showcase'))
+const SambalDetail = lazy(() =>
+  import('./components/product/SambalDetail').then((module) => ({
+    default: module.SambalDetail,
+  })),
+)
 
 const SECTION_IDS = [
   'beranda',
@@ -45,6 +50,8 @@ function Website() {
   })
   const [cartItems, setCartItems] = useState<CartItem[]>([])
   const [showBackToTop, setShowBackToTop] = useState(false)
+  const showcaseRef = useRef<HTMLDivElement>(null)
+  const [loadShowcase, setLoadShowcase] = useState(false)
 
   const closeSambalDetail = useCallback(() => setSelectedSambal(null), [])
 
@@ -128,6 +135,27 @@ function Website() {
     return () => window.removeEventListener('scroll', updateVisibility)
   }, [])
 
+  useEffect(() => {
+    const element = showcaseRef.current
+    if (!element) return
+    if (!('IntersectionObserver' in window)) {
+      setLoadShowcase(true)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setLoadShowcase(true)
+          observer.disconnect()
+        }
+      },
+      { rootMargin: '500px 0px' },
+    )
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
@@ -148,13 +176,24 @@ function Website() {
           <ProductCollection
             onDetail={setSelectedSambal}
             onAddToCart={(product) => addToCart(product, 1, true)}
-            onOrder={() => undefined}
           />
-          <Showcase
-            onDetail={setSelectedSambal}
-            onAddToCart={(product) => addToCart(product, 1, true)}
-            paused={searchOpen || cartOpen || Boolean(selectedSambal) || splashOpen}
-          />
+          <div
+            ref={showcaseRef}
+            id="pengalaman"
+            className="bg-charcoal"
+          >
+            {loadShowcase ? (
+              <Suspense fallback={<div className="min-h-[96rem] lg:min-h-[92rem]" />}>
+                <Showcase
+                  onDetail={setSelectedSambal}
+                  onAddToCart={(product) => addToCart(product, 1, true)}
+                  paused={searchOpen || cartOpen || Boolean(selectedSambal) || splashOpen}
+                />
+              </Suspense>
+            ) : (
+              <div aria-hidden="true" className="min-h-[96rem] lg:min-h-[92rem]" />
+            )}
+          </div>
           <StorySection />
           <WhySection />
           <ServingSection />
@@ -190,15 +229,19 @@ function Website() {
           onSelectSambal={setSelectedSambal}
         />
 
-        <SambalDetail
-          sambal={selectedSambal}
-          onClose={closeSambalDetail}
-          onAddToCart={(sambal, quantity) => {
-            addToCart(sambal, quantity)
-            setSelectedSambal(null)
-            setCartOpen(true)
-          }}
-        />
+        {selectedSambal && (
+          <Suspense fallback={null}>
+            <SambalDetail
+              sambal={selectedSambal}
+              onClose={closeSambalDetail}
+              onAddToCart={(sambal, quantity) => {
+                addToCart(sambal, quantity)
+                setSelectedSambal(null)
+                setCartOpen(true)
+              }}
+            />
+          </Suspense>
+        )}
 
         <CartDrawer
           isOpen={cartOpen}
