@@ -5,6 +5,7 @@ import { useLanguage } from '../../i18n/LanguageContext'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const TOTAL = menuProducts.length
+const CENTER_DISH = menuProducts.find((item) => item.id === 'gado-gado') ?? menuProducts[0]
 
 const cropStyle = (crop: MenuProduct['crop']) => ({
   left: `${(-crop.x / crop.w) * 100}%`,
@@ -135,6 +136,24 @@ export default function Hero({ onSelectProduct }: HeroProps) {
           {/* Subtle decorative orbit rings */}
           <span className="km-wheel__ring km-wheel__ring--outer" aria-hidden="true" />
           <span className="km-wheel__ring km-wheel__ring--inner" aria-hidden="true" />
+
+          {/* Stationary centerpiece plated dish anchored at the exact middle */}
+          <button
+            type="button"
+            onClick={() => handleSelect(CENTER_DISH.id)}
+            aria-label={CENTER_DISH.name}
+            title={CENTER_DISH.name}
+            className="km-wheel__center"
+          >
+            <img
+              src={`/km/public/menu/${CENTER_DISH.id}.webp`}
+              alt={CENTER_DISH.name}
+              loading="eager"
+              fetchPriority="high"
+              decoding="async"
+              draggable="false"
+            />
+          </button>
 
           {/* Counter-clockwise spinning track of all 10 products */}
           <div className="km-wheel__spinner">

@@ -710,22 +710,30 @@
 
 /* ---------- order picker (5 + 5) ---------- */
 
+.km-pick-card {
+  background: transparent;
+  filter: drop-shadow(0 16px 18px rgb(0 0 0 / 44%));
+  transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1), filter 300ms ease;
+}
+
+.km-pick-card:hover {
+  filter: drop-shadow(0 24px 24px rgb(0 0 0 / 56%));
+}
+
 .km-pick__media {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   aspect-ratio: 4 / 3;
-  padding: 0.7rem 1.1rem;
-  background:
-    linear-gradient(180deg, rgb(16 11 8 / 18%) 0%, rgb(16 11 8 / 8%) 50%, rgb(16 11 8 / 32%) 100%),
-    url('/background_kayu_01.png') center / cover no-repeat;
-  border-bottom: 1px solid rgb(106 75 58 / 22%);
+  padding: 1.45rem 1.3rem 0.45rem;
+  background: transparent;
+  border-bottom: 0;
   overflow: hidden;
 }
 
 .km-pick__media--drink {
-  padding: 0.55rem 0.7rem 0.65rem;
+  padding: 1.25rem 0.9rem 0.35rem;
 }
 
 .km-pick__box {

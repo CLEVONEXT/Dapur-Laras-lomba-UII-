@@ -39,10 +39,21 @@ export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
     return (
       <article
         key={product.id}
-        className="group relative flex h-full flex-col overflow-hidden rounded-[1.25rem] border border-brown/14 bg-paper text-left shadow-[0_24px_60px_-46px_rgb(36_28_24/50%)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_36px_80px_-42px_rgb(36_28_24/60%)]"
+        className="km-pick-card group relative flex h-full flex-col text-left transition-transform duration-300 hover:-translate-y-1.5"
       >
-        {/* Media: clean surface, product as the focal point */}
-        <div className={`km-pick__media${isDrink ? ' km-pick__media--drink' : ''}`}>
+        {/* Vintage torn parchment sheet behind the card content */}
+        <img
+          src="/images/parchment-card.png"
+          alt=""
+          aria-hidden="true"
+          loading="lazy"
+          decoding="async"
+          draggable="false"
+          className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-fill"
+        />
+
+        {/* Media: product placed directly on the parchment */}
+        <div className={`km-pick__media relative z-10${isDrink ? ' km-pick__media--drink' : ''}`}>
           <div className="km-pick__box">
             <div className="km-pick__frame" style={{ ['--ar' as string]: cropAspect(product.crop) }}>
               {isDrink ? (
@@ -75,24 +86,24 @@ export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
-          <span className="font-mono text-[0.54rem] uppercase tracking-[0.18em] text-chili sm:text-[0.56rem]">
+        <div className="relative z-10 flex flex-1 flex-col gap-1 px-4 pb-8 pt-2 sm:px-5 sm:pb-9 sm:pt-2.5">
+          <span className="font-mono text-[0.54rem] font-semibold uppercase tracking-[0.18em] text-[#7a1d1d] sm:text-[0.56rem]">
             {copy.origin ?? t('showcase.menuMinuman')}
           </span>
-          <h4 className="font-display text-[1.2rem] font-semibold leading-tight tracking-[-0.02em] text-charcoal sm:text-[1.45rem]">
+          <h4 className="font-display text-[1.2rem] font-semibold leading-tight tracking-[-0.02em] text-[#241812] sm:text-[1.45rem]">
             {product.name}
           </h4>
-          <p className="text-[0.74rem] leading-5 text-brown/85 sm:text-[0.78rem] sm:leading-6">{copy.subtitle}</p>
+          <p className="text-[0.74rem] leading-5 text-[#4a3224] sm:text-[0.78rem] sm:leading-6">{copy.subtitle}</p>
           {typeof product.price === 'number' && (
-            <p className="mt-1 font-mono text-[0.82rem] font-bold text-charcoal sm:text-[0.88rem]">
+            <p className="mt-1 font-mono text-[0.82rem] font-bold text-[#241812] sm:text-[0.88rem]">
               {formatRupiah(product.price)}
             </p>
           )}
-          <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+          <div className="mt-auto flex items-center justify-between gap-2 pr-1 pt-3 sm:pr-2">
             <button
               type="button"
               onClick={() => onOpenDetail(product.id)}
-              className="inline-flex items-center gap-1 text-[0.72rem] font-bold text-brown hover:text-chili"
+              className="inline-flex items-center gap-1 text-[0.72rem] font-bold text-[#4a3224] hover:text-[#7a1d1d]"
             >
               {t('picker.view')}
               <ArrowUpRight
@@ -108,7 +119,7 @@ export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
                   ? `Tambah ${product.name} ke keranjang`
                   : `Add ${product.name} to cart`
               }
-              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.68rem] font-bold transition-colors ${
+              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.68rem] font-bold shadow-sm transition-colors ${
                 justAdded
                   ? 'bg-sage text-paper'
                   : 'bg-chili text-paper hover:bg-chili-dark'
@@ -130,7 +141,7 @@ export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
   return (
     <section
       id="pesanan"
-      className="section-padding relative overflow-hidden border-t border-brown/15 bg-ivory"
+      className="section-padding relative overflow-hidden border-t border-brown/20 bg-espresso"
     >
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
         <img
@@ -138,23 +149,24 @@ export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
           alt=""
           loading="lazy"
           decoding="async"
-          className="h-full w-full object-fill"
+          className="h-full w-full object-cover object-left"
         />
+        <div className="absolute inset-0 bg-gradient-to-b from-espresso/55 via-espresso/28 to-espresso/52" />
       </div>
       <div className="site-container relative z-10">
         <header className="km-picker__head mb-8 sm:mb-10">
           <div>
-            <p className="eyebrow">{t('picker.eyebrow')}</p>
-            <h2 className="mt-4 font-display text-[clamp(2.6rem,5.2vw,4.8rem)] leading-[0.94] tracking-[-0.045em] text-charcoal">
-              {t('picker.titleLead')} <em className="italic text-chili">{t('picker.titleAccent')}</em>
+            <p className="eyebrow !text-[#f0c28a] drop-shadow-[0_1px_4px_rgb(0_0_0/55%)]">{t('picker.eyebrow')}</p>
+            <h2 className="mt-4 font-display text-[clamp(2.6rem,5.2vw,4.8rem)] leading-[0.94] tracking-[-0.045em] text-ivory drop-shadow-[0_4px_16px_rgb(0_0_0/48%)]">
+              {t('picker.titleLead')} <em className="italic text-[#f0c28a]">{t('picker.titleAccent')}</em>
             </h2>
           </div>
           <div className="flex flex-col items-start gap-4 sm:items-end">
-            <p className="km-picker__lede">{t('picker.lede')}</p>
+            <p className="km-picker__lede !text-ivory/88 drop-shadow-[0_2px_8px_rgb(0_0_0/50%)]">{t('picker.lede')}</p>
             <button
               type="button"
               onClick={openCart}
-              className="inline-flex items-center gap-2 rounded-full border border-brown/18 bg-paper px-4 py-2 text-[0.78rem] font-bold text-charcoal shadow-sm hover:border-chili hover:text-chili"
+              className="inline-flex items-center gap-2 rounded-full border border-ivory/35 bg-paper px-4 py-2 text-[0.78rem] font-bold text-charcoal shadow-md hover:border-[#f0c28a] hover:text-chili"
             >
               <ShoppingBag className="h-4 w-4 text-chili" aria-hidden="true" />
               <span>{language === 'id' ? 'Keranjang' : 'Cart'}</span>
@@ -168,17 +180,17 @@ export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
         </header>
 
         <div className="km-picker__group">
-          <h3 className="km-picker__label">
+          <h3 className="km-picker__label !text-ivory/90 drop-shadow-[0_1px_4px_rgb(0_0_0/60%)]">
             <span>{t('picker.foodGroup')}</span>
-            <span className="h-px flex-1 bg-brown/20" aria-hidden="true" />
+            <span className="h-px flex-1 bg-ivory/35" aria-hidden="true" />
           </h3>
           <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 xl:grid-cols-5">{foods.map(renderCard)}</div>
         </div>
 
         <div className="km-picker__group mt-10">
-          <h3 className="km-picker__label">
+          <h3 className="km-picker__label !text-ivory/90 drop-shadow-[0_1px_4px_rgb(0_0_0/60%)]">
             <span>{t('picker.drinkGroup')}</span>
-            <span className="h-px flex-1 bg-brown/20" aria-hidden="true" />
+            <span className="h-px flex-1 bg-ivory/35" aria-hidden="true" />
           </h3>
           <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 xl:grid-cols-5">{drinks.map(renderCard)}</div>
         </div>
