@@ -2,6 +2,7 @@ import { Clock, ExternalLink, MapPin, MessageCircle } from 'lucide-react'
 import { menuProducts, localizedProduct } from '../../data/kedaiMamaLia'
 import { siteConfig, whatsappHref } from '../../data/siteConfig'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { Tilt3DCard } from '../ui/Tilt3DCard'
 
 export function StorySection() {
   const { language, t } = useLanguage()
@@ -90,57 +91,102 @@ export function ContactSection() {
 
           {/* Contact cards */}
           <div className="grid gap-4">
-            <div className="rounded-[1.4rem] border border-brown/20 bg-paper/90 p-6 shadow-sm backdrop-blur-[2px]">
-              <div className="flex items-start gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chili/10 text-chili">
-                  <MapPin className="h-5 w-5" aria-hidden="true" />
+            <Tilt3DCard
+              maxTilt={7}
+              lift={-4}
+              scale={1.02}
+              glareOpacity={0.28}
+              className="relative flex min-h-[132px] items-center justify-center py-5 pl-[14%] pr-[15%] text-center drop-shadow-[0_10px_18px_rgb(36_28_24/28%)] transition-[filter] duration-300 hover:drop-shadow-[0_20px_26px_rgb(36_28_24/42%)] sm:py-6"
+            >
+              <img
+                src="/images/contact-scroll-card.png"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+                className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-fill"
+              />
+              <div className="relative z-10 flex flex-col items-center gap-1.5">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-chili/15 text-chili">
+                  <MapPin className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <span className="block font-mono text-[0.58rem] uppercase tracking-[0.18em] text-brown/70">
+                  <span className="block font-mono text-[0.58rem] font-semibold uppercase tracking-[0.18em] text-[#6b462f]">
                     {t('contact.addressTitle')}
                   </span>
-                  <p className="mt-1 text-sm font-semibold leading-6 text-charcoal">{siteConfig.address}</p>
+                  <p className="mt-1 max-w-[34ch] text-sm font-semibold leading-5 text-[#241812]">{siteConfig.address}</p>
                 </div>
               </div>
-            </div>
+            </Tilt3DCard>
 
-            <div className="rounded-[1.4rem] border border-brown/20 bg-paper/90 p-6 shadow-sm backdrop-blur-[2px]">
-              <div className="flex items-start gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#25D366]/15 text-[#128C3E]">
-                  <MessageCircle className="h-5 w-5" aria-hidden="true" />
+            <Tilt3DCard
+              maxTilt={7}
+              lift={-4}
+              scale={1.02}
+              glareOpacity={0.28}
+              className="relative flex min-h-[156px] items-center justify-center py-5 pl-[14%] pr-[15%] text-center drop-shadow-[0_10px_18px_rgb(36_28_24/28%)] transition-[filter] duration-300 hover:drop-shadow-[0_20px_26px_rgb(36_28_24/42%)] sm:py-6"
+            >
+              <img
+                src="/images/contact-scroll-card.png"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+                className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-fill"
+              />
+              <div className="relative z-10 flex flex-col items-center gap-1.5">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#25D366]/20 text-[#127332]">
+                  <MessageCircle className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <span className="block font-mono text-[0.58rem] uppercase tracking-[0.18em] text-brown/70">
+                  <span className="block font-mono text-[0.58rem] font-semibold uppercase tracking-[0.18em] text-[#6b462f]">
                     {t('contact.waTitle')}
                   </span>
-                  <p className="mt-1 text-sm font-semibold leading-6 text-charcoal">{waDisplay}</p>
+                  <p className="mt-0.5 text-sm font-semibold leading-5 text-[#241812]">{waDisplay}</p>
                   {wa && (
                     <a
                       href={wa}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-3 inline-flex min-h-[2.75rem] items-center gap-2 rounded-full bg-chili px-5 text-[0.78rem] font-bold text-paper hover:bg-chili-dark"
+                      className="mt-2.5 inline-flex min-h-[2.35rem] items-center gap-2 rounded-full bg-chili px-5 text-[0.76rem] font-bold text-paper shadow-sm hover:bg-chili-dark"
                     >
                       {t('contact.cta')}
                     </a>
                   )}
                 </div>
               </div>
-            </div>
+            </Tilt3DCard>
 
-            <div className="rounded-[1.4rem] border border-brown/20 bg-paper/90 p-6 shadow-sm backdrop-blur-[2px]">
-              <div className="flex items-start gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sand/45 text-brown">
-                  <Clock className="h-5 w-5" aria-hidden="true" />
+            <Tilt3DCard
+              maxTilt={7}
+              lift={-4}
+              scale={1.02}
+              glareOpacity={0.28}
+              className="relative flex min-h-[126px] items-center justify-center py-5 pl-[14%] pr-[15%] text-center drop-shadow-[0_10px_18px_rgb(36_28_24/28%)] transition-[filter] duration-300 hover:drop-shadow-[0_20px_26px_rgb(36_28_24/42%)] sm:py-6"
+            >
+              <img
+                src="/images/contact-scroll-card.png"
+                alt=""
+                aria-hidden="true"
+                loading="lazy"
+                decoding="async"
+                draggable="false"
+                className="pointer-events-none absolute inset-0 z-0 h-full w-full select-none object-fill"
+              />
+              <div className="relative z-10 flex flex-col items-center gap-1.5">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#8b6340]/20 text-[#5a3b28]">
+                  <Clock className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <span className="block font-mono text-[0.58rem] uppercase tracking-[0.18em] text-brown/70">
+                  <span className="block font-mono text-[0.58rem] font-semibold uppercase tracking-[0.18em] text-[#6b462f]">
                     {t('contact.hoursTitle')}
                   </span>
-                  <p className="mt-1 text-sm font-semibold leading-6 text-charcoal">{siteConfig.hours}</p>
+                  <p className="mt-0.5 text-sm font-semibold leading-5 text-[#241812]">{siteConfig.hours}</p>
                 </div>
               </div>
-            </div>
+            </Tilt3DCard>
           </div>
         </div>
       </div>

@@ -17,6 +17,7 @@ import { useLanguage } from '../../i18n/LanguageContext'
 import Cup3D from './Cup3D'
 import ProductDetail from './ProductDetail'
 import WoodBackdrop from './WoodBackdrop'
+import { Tilt3DCard } from '../ui/Tilt3DCard'
 import './showcase.css'
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -337,21 +338,29 @@ export default function Showcase({
                   >
                     {isFood ? (
                       !artMissing && (
-                        <div
-                          className="km-arc-frame km-arc-frame--dish"
-                          style={{ ['--ar' as string]: cropAspect(product.crop) }}
+                        <Tilt3DCard
+                          maxTilt={14}
+                          lift={-8}
+                          scale={1.06}
+                          glareOpacity={0}
+                          className="flex h-full w-full items-center justify-center"
                         >
-                          <div className="km-crop-slot" style={cropStyle(product.crop)}>
-                            <img
-                              src={product.image}
-                              alt={product.name}
-                              draggable="false"
-                              decoding="async"
-                              onError={() => setArtMissing(true)}
-                              className="km-arc-img"
-                            />
+                          <div
+                            className="km-arc-frame km-arc-frame--dish"
+                            style={{ ['--ar' as string]: cropAspect(product.crop) }}
+                          >
+                            <div className="km-crop-slot" style={cropStyle(product.crop)}>
+                              <img
+                                src={product.image}
+                                alt={product.name}
+                                draggable="false"
+                                decoding="async"
+                                onError={() => setArtMissing(true)}
+                                className="km-arc-img"
+                              />
+                            </div>
                           </div>
-                        </div>
+                        </Tilt3DCard>
                       )
                     ) : (
                       <div
@@ -434,7 +443,15 @@ export default function Showcase({
             </div>
 
             {/* RIGHT — Floating frosted Overview / Flavour card */}
-            <aside className="km-arc-card" aria-live="polite">
+            <Tilt3DCard
+              as="aside"
+              aria-live="polite"
+              maxTilt={6}
+              lift={-5}
+              scale={1.015}
+              glareOpacity={0.28}
+              className="km-arc-card relative"
+            >
               <div className="km-arc-tabs" role="tablist" aria-label={t('showcase.flavourLabel')}>
                 {(
                   [
@@ -534,7 +551,7 @@ export default function Showcase({
                   </motion.div>
                 )}
               </AnimatePresence>
-            </aside>
+            </Tilt3DCard>
           </div>
 
           {/* BOTTOM — Horizontal dish selector strip + category filter dock */}

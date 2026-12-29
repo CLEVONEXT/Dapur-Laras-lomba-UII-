@@ -3,6 +3,7 @@ import { menuProducts, localizedProduct, type MenuProduct } from '../../data/ked
 import { formatRupiah, useCart } from '../../context/CartContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import Cup3D from '../showcase/Cup3D'
+import { Tilt3DCard } from '../ui/Tilt3DCard'
 
 interface OrderPickerProps {
   onOpenDetail: (productId: string) => void
@@ -37,9 +38,14 @@ export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
     const isDrink = product.category === 'minuman'
     const justAdded = lastAddedId === product.id
     return (
-      <article
+      <Tilt3DCard
         key={product.id}
-        className="km-pick-card group relative flex h-full flex-col text-left transition-transform duration-300 hover:-translate-y-1.5"
+        as="article"
+        maxTilt={11}
+        lift={-6}
+        scale={1.03}
+        glareOpacity={0.34}
+        className="km-pick-card group relative flex h-full flex-col text-left"
       >
         {/* Vintage torn parchment sheet behind the card content */}
         <img
@@ -134,7 +140,7 @@ export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
             </button>
           </div>
         </div>
-      </article>
+      </Tilt3DCard>
     )
   }
 
