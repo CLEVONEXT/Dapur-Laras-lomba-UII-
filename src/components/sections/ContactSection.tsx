@@ -1,18 +1,16 @@
 import { AtSign, Clock, MapPin, MessageCircle } from 'lucide-react'
-import { brandConfig } from '../../data/sambal'
+import { brandConfig, buildWhatsAppUrl } from '../../data/sambal'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { SlideReveal } from '../animation/SlideReveal'
 
 export function ContactSection() {
   const { t } = useLanguage()
-  const whatsappHref = `https://wa.me/${brandConfig.whatsappNumber}?text=${encodeURIComponent(
-    t('whatsapp.general'),
-  )}`
+  const whatsappHref = buildWhatsAppUrl(t('whatsapp.general'))
 
   return (
     <section id="kontak" className="section-padding border-t border-brown/15 bg-ivory">
       <div className="site-container">
-        <div className="noise-surface relative overflow-hidden rounded-[1.8rem] border border-brown/15 bg-[#efe2cf] p-6 sm:rounded-[2.8rem] sm:p-10 lg:p-14">
+        <div className="noise-surface relative overflow-hidden rounded-[1.8rem] border border-brown/15 bg-sand/45 p-6 sm:rounded-[2.8rem] sm:p-10 lg:p-14">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-chili/10"
@@ -31,13 +29,17 @@ export function ContactSection() {
 
               <div className="mt-8 flex flex-col items-start gap-3">
                 <a
-                  href={whatsappHref}
+                  href={whatsappHref ?? brandConfig.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="brand-button"
                 >
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  {t('contact.cta')}
+                  {whatsappHref ? (
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <AtSign className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {whatsappHref ? t('contact.cta') : t('contact.ctaInstagram')}
                 </a>
                 <p className="text-[11px] leading-5 text-brown/70">{t('contact.ctaNote')}</p>
               </div>

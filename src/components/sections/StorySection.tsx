@@ -27,7 +27,7 @@ export function StorySection() {
                 />
               </div>
 
-              <div className="absolute -left-3 bottom-8 max-w-[230px] rounded-[1.25rem] border border-white/50 bg-paper/82 p-4 shadow-lift backdrop-blur-xl sm:-left-10 sm:p-5">
+              <div className="absolute left-0 bottom-8 max-w-[230px] rounded-[1.25rem] border border-white/50 bg-paper/82 p-4 shadow-lift backdrop-blur-xl sm:p-5 2xl:-left-10">
                 <p className="font-mono text-[8px] uppercase tracking-[0.15em] text-terracotta">
                   {t('story.recognition')}
                 </p>

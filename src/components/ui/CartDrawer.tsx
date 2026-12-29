@@ -3,8 +3,8 @@ import { AnimatePresence, motion } from 'motion/react'
 import { Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import {
   brandConfig,
+  buildWhatsAppUrl,
   formatRupiah,
-  SIMULATED_PRICE,
   type SambalProduct,
 } from '../../data/sambal'
 import { useLanguage } from '../../i18n/LanguageContext'
@@ -29,7 +29,7 @@ export function CartDrawer({
   onQuantityChange,
   onRemove,
 }: CartDrawerProps) {
-  const { language, t, pick } = useLanguage()
+  const { t, pick } = useLanguage()
 
   useEffect(() => {
     if (!isOpen) return
@@ -44,19 +44,25 @@ export function CartDrawer({
     }
   }, [isOpen, onClose])
 
-  const subtotal = items.reduce((total, item) => total + SIMULATED_PRICE * item.quantity, 0)
-
+  const subtotal =
+    items.length > 0 && items.every((item) => item.sambal.price !== null)
+      ? items.reduce(
+          (total, item) => total + (item.sambal.price ?? 0) * item.quantity,
+          0,
+        )
+      : null
   const checkoutMessage = [
     t('whatsapp.cartIntro'),
-    ...items.map(
-      (item) =>
-        `- ${pick(item.sambal.name)} x${item.quantity} (${formatRupiah(
-          SIMULATED_PRICE * item.quantity,
-        )})`,
-    ),
-    `${t('cart.total')}: ${formatRupiah(subtotal)}`,
+    ...items.map(({ sambal, quantity }) => {
+      const lineTotal = sambal.price === null ? null : sambal.price * quantity
+      return `- ${pick(sambal.name)} x${quantity}${
+        lineTotal === null ? '' : ` — ${formatRupiah(lineTotal)}`
+      }`
+    }),
+    ...(subtotal === null ? [] : [`${t('cart.total')}: ${formatRupiah(subtotal)}`]),
     t('whatsapp.cartOutro'),
   ].join('\n')
+  const whatsappUrl = items.length > 0 ? buildWhatsAppUrl(checkoutMessage) : null
 
   return (
     <AnimatePresence>
@@ -121,6 +127,11 @@ export function CartDrawer({
                           src={sambal.jarImage}
                           alt={pick(sambal.name)}
                           className="jar-image h-full w-full"
+                          style={
+                            sambal.id === 'sambal-matah'
+                              ? { transform: 'translateX(-24px) scale(1.4, 1.2)' }
+                              : undefined
+                          }
                         />
                       </div>
                       <div className="min-w-0 flex-1">
@@ -162,8 +173,10 @@ export function CartDrawer({
                               <Plus className="h-3 w-3" aria-hidden="true" />
                             </button>
                           </div>
-                          <p className="text-sm font-bold">
-                            {formatRupiah(SIMULATED_PRICE * quantity)}
+                          <p className="max-w-[9rem] text-right text-xs font-bold leading-tight">
+                            {sambal.price === null
+                              ? t('product.priceOnRequest')
+                              : formatRupiah(sambal.price * quantity)}
                           </p>
                         </div>
                       </div>
@@ -177,24 +190,24 @@ export function CartDrawer({
               <footer className="border-t border-brown/15 bg-sand/40 px-5 py-5 sm:px-7">
                 <div className="mb-3 flex items-center justify-between">
                   <span className="text-sm text-brown">{t('cart.subtotal')}</span>
-                  <strong className="font-display text-2xl font-normal">
-                    {formatRupiah(subtotal)}
+                  <strong className="max-w-[13rem] text-right text-xs font-semibold">
+                    {subtotal === null ? t('product.priceOnRequest') : formatRupiah(subtotal)}
                   </strong>
                 </div>
                 <p className="mb-4 text-[10px] leading-4 text-brown/70">{t('cart.priceNote')}</p>
+                {!whatsappUrl && (
+                  <p className="mb-4 text-[10px] leading-4 text-brown/70">
+                    {t('cart.instagramNote')}
+                  </p>
+                )}
                 <a
-                  href={`https://wa.me/${brandConfig.whatsappNumber}?text=${encodeURIComponent(
-                    checkoutMessage,
-                  )}`}
+                  href={whatsappUrl ?? brandConfig.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="brand-button w-full"
                 >
-                  {t('cart.checkout')}
+                  {whatsappUrl ? t('cart.checkout') : t('cart.checkoutInstagram')}
                 </a>
-                <p className="mt-3 text-center font-mono text-[9px] uppercase tracking-[0.12em] text-brown/55">
-                  {language === 'id' ? 'Kontak contoh' : 'Sample contact'} · {t('cart.continue')}
-                </p>
               </footer>
             )}
           </motion.aside>

@@ -1,14 +1,15 @@
 import { ArrowUpRight, AtSign, MapPin, MessageCircle } from 'lucide-react'
-import { brandConfig, navItems } from '../../data/sambal'
+import { brandConfig, buildWhatsAppUrl, navItems } from '../../data/sambal'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { SlideReveal } from '../animation/SlideReveal'
 
 export function Footer() {
   const { language, t } = useLanguage()
   const year = new Date().getFullYear()
+  const whatsappUrl = buildWhatsAppUrl(t('whatsapp.general'))
 
   return (
-    <footer className="relative overflow-hidden bg-charcoal pb-28 pt-14 text-paper md:pb-10">
+    <footer className="relative overflow-hidden bg-charcoal pb-28 pt-14 text-paper lg:pb-10">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-44 left-1/2 h-96 w-[44rem] -translate-x-1/2 rounded-full bg-chili/20 blur-[110px]"
@@ -24,7 +25,7 @@ export function Footer() {
               “{t('hero.titleLead')} {t('hero.titleAccent')}”
             </p>
             <p className="mt-4 max-w-sm text-xs leading-6 text-paper/55">{t('footer.desc')}</p>
-            <p className="mt-5 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-[#e2b578]">
+            <p className="mt-5 inline-flex items-center gap-2 font-mono text-[9px] uppercase tracking-[0.14em] text-sand">
               <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
               {t('topbar.note')}
             </p>
@@ -37,7 +38,7 @@ export function Footer() {
             parallax={false}
             className="lg:col-span-3"
           >
-            <h3 className="mb-4 font-mono text-[9px] font-medium uppercase tracking-[0.17em] text-[#e2b578]">
+            <h3 className="mb-4 font-mono text-[9px] font-medium uppercase tracking-[0.17em] text-sand">
               {t('footer.explore')}
             </h3>
             <ul className="space-y-3 text-sm">
@@ -67,34 +68,31 @@ export function Footer() {
             parallax={false}
             className="lg:col-span-4"
           >
-            <h3 className="mb-4 font-mono text-[9px] font-medium uppercase tracking-[0.17em] text-[#e2b578]">
+            <h3 className="mb-4 font-mono text-[9px] font-medium uppercase tracking-[0.17em] text-sand">
               {t('footer.contact')}
             </h3>
             <div className="space-y-3 text-sm text-paper/68">
-              <a
-                href={`https://wa.me/${brandConfig.whatsappNumber}?text=${encodeURIComponent(
-                  t('whatsapp.general'),
-                )}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 hover:text-paper"
-              >
-                <MessageCircle className="h-4 w-4 text-[#e2b578]" aria-hidden="true" />
-                WhatsApp
-              </a>
+              {whatsappUrl && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-2 hover:text-paper"
+                >
+                  <MessageCircle className="h-4 w-4 text-sand" aria-hidden="true" />
+                  WhatsApp
+                </a>
+              )}
               <a
                 href={brandConfig.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 hover:text-paper"
               >
-                <AtSign className="h-4 w-4 text-[#e2b578]" aria-hidden="true" />
+                <AtSign className="h-4 w-4 text-sand" aria-hidden="true" />
                 {brandConfig.instagramHandle}
               </a>
               <p className="pt-2 text-xs leading-6 text-paper/48">{t('footer.note')}</p>
-              <p className="font-mono text-[9px] uppercase tracking-[0.13em] text-paper/35">
-                {t('footer.admin')} · {language === 'id' ? 'Kontak & peta simulasi' : 'Sample contact & map'}
-              </p>
             </div>
           </SlideReveal>
         </div>

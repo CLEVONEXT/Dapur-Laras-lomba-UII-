@@ -102,7 +102,7 @@ function JarMesh({
       </mesh>
       <mesh position-y={top + 0.455} rotation-x={-Math.PI / 2}>
         <ringGeometry args={[jar.lid * 0.82, jar.lid * 0.86, 48]} />
-        <meshStandardMaterial color="#c49a56" metalness={0.7} roughness={0.32} />
+        <meshStandardMaterial color="#C9CAAC" metalness={0.7} roughness={0.32} />
       </mesh>
     </group>
   )

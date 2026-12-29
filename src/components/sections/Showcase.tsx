@@ -133,7 +133,7 @@ function Jar({
       </mesh>
       <mesh position-y={top + 0.455} rotation-x={-Math.PI / 2}>
         <ringGeometry args={[jar.lid * 0.82, jar.lid * 0.86, 48]} />
-        <meshStandardMaterial color="#c49a56" metalness={0.7} roughness={0.32} />
+        <meshStandardMaterial color="#C9CAAC" metalness={0.7} roughness={0.32} />
       </mesh>
     </group>
   )
@@ -331,7 +331,6 @@ export default function Showcase({ onDetail, onAddToCart, paused = false }: Show
   return (
     <section
       ref={sectionRef}
-      id="pengalaman"
       className="section-padding relative overflow-hidden bg-charcoal text-paper"
     >
       <div
@@ -349,7 +348,7 @@ export default function Showcase({ onDetail, onAddToCart, paused = false }: Show
             <p className="eyebrow !text-gold">{t('experience.eyebrow')}</p>
             <h2 className="mt-4 max-w-3xl font-display text-[clamp(3rem,6.5vw,6.1rem)] leading-[0.93] tracking-[-0.045em] text-paper">
               {t('experience.title')}{' '}
-              <em className="text-[#e2b578]">{t('experience.titleAccent')}</em>
+              <em className="text-sand">{t('experience.titleAccent')}</em>
             </h2>
           </SlideReveal>
           <SlideReveal direction="right" distance={38} delay={0.08} className="lg:justify-self-end">
@@ -453,7 +452,7 @@ export default function Showcase({ onDetail, onAddToCart, paused = false }: Show
                     transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
                     className="show-slide"
                   >
-                    <p className="mb-2 inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.17em] text-[#efc792]">
+                    <p className="mb-2 inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.17em] text-sand">
                       <MapPin className="h-3 w-3" aria-hidden="true" />
                       {pick(product.origin)} · {pick(product.island)}
                     </p>
@@ -522,7 +521,7 @@ export default function Showcase({ onDetail, onAddToCart, paused = false }: Show
                   <h3 className="mt-4 font-display text-4xl leading-[0.96] tracking-[-0.025em] sm:text-5xl">
                     {pick(product.name)}
                   </h3>
-                  <p className="mt-3 font-display text-xl italic text-[#e2b578]">
+                  <p className="mt-3 font-display text-xl italic text-sand">
                     {pick(product.subtitle)}
                   </p>
                   <p className="mt-5 text-sm leading-7 text-paper/68">
@@ -559,7 +558,7 @@ export default function Showcase({ onDetail, onAddToCart, paused = false }: Show
                 <button
                   type="button"
                   onClick={() => onDetail(product)}
-                  className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-paper px-5 text-xs font-bold text-charcoal hover:bg-[#efdcc3]"
+                  className="inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-paper px-5 text-xs font-bold text-charcoal hover:bg-sand/70"
                 >
                   {t('experience.detail')}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -569,14 +568,17 @@ export default function Showcase({ onDetail, onAddToCart, paused = false }: Show
                     type="button"
                     onClick={() => onAddToCart(product)}
                     aria-label={`${t('collection.add')} ${pick(product.name)}`}
-                    className="grid min-h-12 w-full place-items-center rounded-full border border-white/20 px-5 text-paper hover:bg-white/10 sm:w-12"
+                    className="inline-grid h-12 w-full shrink-0 place-items-center rounded-full border border-white/20 p-0 text-paper hover:bg-white/10 sm:w-12"
                   >
                     <ShoppingBag className="h-4 w-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
               <p className="font-mono text-[9px] uppercase tracking-[0.13em] text-paper/42">
-                {t('collection.from')} · {formatRupiah(product.price ?? 68000)}
+                {t('collection.from')} ·{' '}
+                {product.price !== null
+                  ? formatRupiah(product.price)
+                  : t('product.priceOnRequest')}
               </p>
             </div>
           </div>

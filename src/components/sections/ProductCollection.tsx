@@ -1,13 +1,19 @@
 import { ArrowRight, ArrowUpRight, MapPin, ShoppingBag } from 'lucide-react'
-import { brandConfig, formatRupiah, sambalProducts, type SambalProduct } from '../../data/sambal'
+import {
+  brandConfig,
+  buildWhatsAppUrl,
+  formatRupiah,
+  sambalProducts,
+  type SambalProduct,
+} from '../../data/sambal'
 import { useLanguage } from '../../i18n/LanguageContext'
 import { SlideReveal } from '../animation/SlideReveal'
 import { HeatMeter } from '../ui/HeatMeter'
+import { SambalFinder } from './SambalFinder'
 
 interface ProductCollectionProps {
   onDetail: (product: SambalProduct) => void
   onAddToCart: (product: SambalProduct) => void
-  onOrder: (product: SambalProduct) => void
 }
 
 /**
@@ -27,14 +33,8 @@ const cardClasses = [
 /** Cutouts with a landscape source need a wider stage to read at the same visual height. */
 const landscapeJars = new Set(['sambal-matah'])
 
-function productHref(product: SambalProduct) {
-  return `https://wa.me/${brandConfig.whatsappNumber}?text=${encodeURIComponent(
-    `Halo Dapur Laras, saya tertarik memesan ${product.name.id} (1 jar). Mohon info ketersediaan dan pengiriman.`,
-  )}`
-}
-
-export function ProductCollection({ onDetail, onAddToCart, onOrder }: ProductCollectionProps) {
-  const { language, t, pick } = useLanguage()
+export function ProductCollection({ onDetail, onAddToCart }: ProductCollectionProps) {
+  const { t, pick } = useLanguage()
 
   return (
     <section id="koleksi" className="section-padding relative overflow-hidden bg-paper">
@@ -56,6 +56,7 @@ export function ProductCollection({ onDetail, onAddToCart, onOrder }: ProductCol
             <p className="mt-4 font-mono text-[9px] uppercase tracking-[0.15em] text-brown/65">
               {t('collection.browseNote')}
             </p>
+            <SambalFinder onDetail={onDetail} />
           </SlideReveal>
         </div>
 
@@ -63,6 +64,9 @@ export function ProductCollection({ onDetail, onAddToCart, onOrder }: ProductCol
           {sambalProducts.map((product, index) => {
             const isLandscapeJar = landscapeJars.has(product.id)
             const isWide = index >= 3
+            const whatsappHref = buildWhatsAppUrl(
+              `${t('whatsapp.product')} ${pick(product.name)} (1 ${t('cart.item')}).`,
+            )
             return (
               <SlideReveal
                 key={product.id}
@@ -133,10 +137,9 @@ export function ProductCollection({ onDetail, onAddToCart, onOrder }: ProductCol
                             {t('collection.from')}
                           </p>
                           <p className="mt-0.5 text-sm font-bold text-charcoal">
-                            {formatRupiah(product.price ?? 68000)}
-                          </p>
-                          <p className="mt-0.5 font-mono text-[8px] font-normal uppercase tracking-wider text-brown/55">
-                            {language === 'id' ? 'harga simulasi' : 'simulated price'}
+                            {product.price !== null
+                              ? formatRupiah(product.price)
+                              : t('product.priceOnRequest')}
                           </p>
                         </div>
                         <button
@@ -159,13 +162,12 @@ export function ProductCollection({ onDetail, onAddToCart, onOrder }: ProductCol
                           {t('collection.add')}
                         </button>
                         <a
-                          href={productHref(product)}
+                          href={whatsappHref ?? brandConfig.instagramUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          onClick={() => onOrder(product)}
                           className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-brown/20 px-4 text-[11px] font-bold text-charcoal hover:border-chili/35 hover:text-chili sm:text-xs"
                         >
-                          {t('collection.order')}
+                          {whatsappHref ? t('collection.order') : t('collection.orderInstagram')}
                           <ArrowRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                         </a>
                       </div>

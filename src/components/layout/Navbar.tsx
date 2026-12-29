@@ -1,7 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
-import { Globe2, Menu, Search, ShoppingBag, X } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Globe2, Search, ShoppingBag } from 'lucide-react'
 import {
-  AnimatePresence,
   motion,
   useMotionValueEvent,
   useReducedMotion,
@@ -27,7 +26,6 @@ export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: N
   const lastScroll = useRef(0)
   const [compact, setCompact] = useState(false)
   const [scrolled, setScrolled] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
 
   useMotionValueEvent(scrollY, 'change', (value) => {
     const y = Math.max(0, value)
@@ -42,20 +40,20 @@ export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: N
     lastScroll.current = y
   })
 
-  useEffect(() => {
-    if (!mobileOpen) return
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [mobileOpen])
-
   const navLabel = (id: string) => {
     const item = navItems.find((entry) => entry.id === id)
     if (!item) return ''
     return language === 'id' ? item.idLabel : item.enLabel
   }
+
+  const activeNavSection =
+    activeSection === 'pengalaman'
+      ? 'koleksi'
+      : activeSection === 'pengiriman'
+        ? 'keunggulan'
+        : activeSection === 'kontak'
+          ? 'lokasi'
+          : activeSection
 
   const transition = reduced ? { duration: 0 } : { duration: 0.48, ease: EASE }
 
@@ -76,7 +74,6 @@ export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: N
           <div className="flex min-w-0 items-center gap-2 px-2.5 sm:gap-4 sm:px-5">
             <a
               href="#beranda"
-              onClick={() => setMobileOpen(false)}
               className="flex min-w-0 shrink items-center gap-2 rounded-lg focus-visible:outline-none sm:gap-3"
               aria-label={brandConfig.name}
             >
@@ -116,7 +113,7 @@ export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: N
               className="ml-auto hidden items-center gap-0.5 lg:flex"
             >
               {navItems.map((item) => {
-                const isActive = activeSection === item.id
+                const isActive = activeNavSection === item.id
                 return (
                   <a
                     key={item.id}
@@ -127,9 +124,9 @@ export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: N
                     {navLabel(item.id)}
                     {isActive && (
                       <motion.span
-                        layoutId="active-nav-dot"
-                        className="absolute bottom-0 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-chili"
-                        transition={{ type: 'spring', stiffness: 360, damping: 30 }}
+                        layoutId="active-nav-indicator"
+                        className="absolute inset-x-3 bottom-0 h-0.5 rounded-full bg-chili"
+                        transition={reduced ? { duration: 0 } : { duration: 0.45, ease: EASE }}
                       />
                     )}
                   </a>
@@ -170,67 +167,8 @@ export function Navbar({ activeSection, onOpenSearch, cartCount, onOpenCart }: N
                 {t('nav.order')}
               </a>
 
-              <button
-                type="button"
-                onClick={() => setMobileOpen((current) => !current)}
-                className="grid h-9 w-9 place-items-center rounded-full border border-brown/15 bg-white/30 text-charcoal hover:bg-white/55 lg:hidden"
-                aria-expanded={mobileOpen}
-                aria-label={mobileOpen ? t('product.close') : t('nav.menu')}
-              >
-                {mobileOpen ? (
-                  <X className="h-4 w-4" aria-hidden="true" />
-                ) : (
-                  <Menu className="h-4 w-4" aria-hidden="true" />
-                )}
-              </button>
             </div>
           </div>
-
-          <AnimatePresence>
-            {mobileOpen && (
-              <motion.div
-                initial={{ height: 0, opacity: 0 }}
-                animate={{ height: 'auto', opacity: 1 }}
-                exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: reduced ? 0 : 0.28, ease: EASE }}
-                className="overflow-hidden lg:hidden"
-              >
-                <nav
-                  aria-label={t('nav.mobileTitle')}
-                  className="mx-3 mb-2 mt-3 flex flex-col border-t border-brown/15 pt-3 sm:mx-5"
-                >
-                  {navItems.map((item) => {
-                    const isActive = activeSection === item.id
-                    return (
-                      <a
-                        key={item.id}
-                        href={`#${item.id}`}
-                        onClick={() => setMobileOpen(false)}
-                        className={`flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold ${isActive
-                            ? 'bg-chili text-paper'
-                            : 'text-charcoal hover:bg-white/45'
-                          }`}
-                      >
-                        <span>{navLabel(item.id)}</span>
-                        {isActive && (
-                          <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-paper/75">
-                            {t('nav.current')}
-                          </span>
-                        )}
-                      </a>
-                    )
-                  })}
-                  <a
-                    href="#kontak"
-                    onClick={() => setMobileOpen(false)}
-                    className="mt-2 flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold text-charcoal/75 hover:bg-white/45"
-                  >
-                    {t('nav.contact')}
-                  </a>
-                </nav>
-              </motion.div>
-            )}
-          </AnimatePresence>
         </motion.header>
       </div>
     </>
