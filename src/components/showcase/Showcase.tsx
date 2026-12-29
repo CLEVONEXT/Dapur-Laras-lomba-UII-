@@ -314,6 +314,7 @@ export default function Showcase({
                             src={product.image}
                             alt={product.name}
                             draggable="false"
+                            decoding="async"
                             onError={() => setArtMissing(true)}
                             className="km-food km-food--dish"
                           />
@@ -325,14 +326,13 @@ export default function Showcase({
                       className="km-food-frame km-food-frame--cup"
                       style={{ ['--ar' as string]: cropAspect(product.crop) }}
                     >
-                      <div className="km-crop-slot" style={cropStyle(product.crop)}>
-                        <Cup3D
-                          src={product.image}
-                          label={product.name}
-                          className="km-food km-food--cup"
-                          onInteract={() => setInteracted(true)}
-                        />
-                      </div>
+                      <Cup3D
+                        src={product.image}
+                        label={product.name}
+                        className="km-food km-food--cup"
+                        crop={product.crop}
+                        onInteract={() => setInteracted(true)}
+                      />
                     </div>
                   )}
                 </motion.div>
@@ -498,7 +498,7 @@ export default function Showcase({
               }}
             >
               <span className="km-rail__thumb">
-                <img src={item.image} alt="" loading="lazy" draggable="false" />
+                <img src={item.image} alt="" loading="lazy" decoding="async" draggable="false" />
               </span>
               <span className="km-rail__name">{item.name}</span>
               <span

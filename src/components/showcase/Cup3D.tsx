@@ -30,6 +30,59 @@ export default function Cup3D({ src, label, onInteract, className, crop }: Cup3D
     let dead = false
     let frame = 0
     let lastDrawn = Number.NaN
+    let inView = true
+    let drawFn: ((angle: number) => void) | null = null
+
+    const stopLoop = () => {
+      if (frame) {
+        cancelAnimationFrame(frame)
+        frame = 0
+      }
+    }
+
+    const startLoop = () => {
+      if (dead || frame || !drawFn) return
+      const loop = (time: number) => {
+        if (dead) return
+        const state = stateRef.current
+        const isIdleReduced = reducedRef.current && !state.dragging && Math.abs(state.velocity) <= 0.001
+        if (!state.dragging && !reducedRef.current) {
+          // Gentle idle sway while nobody is holding the cup
+          const idle = Math.sin(time / 1400) * 0.45
+          const damped = Math.abs(state.velocity) > 0.001
+          if (damped) {
+            state.velocity *= 0.94
+            state.angle += state.velocity
+            state.settledAt = time
+          } else {
+            state.angle += (idle - state.angle) * 0.03
+          }
+        }
+        if (Number.isNaN(lastDrawn) || Math.abs(state.angle - lastDrawn) > 0.004) {
+          drawFn?.(state.angle)
+          lastDrawn = state.angle
+        }
+        if (!inView || isIdleReduced) {
+          frame = 0
+          return
+        }
+        frame = requestAnimationFrame(loop)
+      }
+      frame = requestAnimationFrame(loop)
+    }
+
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              inView = entries[0]?.isIntersecting ?? true
+              if (inView) startLoop()
+              else stopLoop()
+            },
+            { rootMargin: '120px 0px' },
+          )
+        : null
+    observer?.observe(canvas)
 
     const image = new Image()
     image.crossOrigin = 'anonymous'
@@ -79,7 +132,7 @@ export default function Cup3D({ src, label, onInteract, className, crop }: Cup3D
         rows.push([(left + right) / 2, Math.max(0, (right - left) / 2)])
       }
 
-      const draw = (angle: number) => {
+      drawFn = (angle: number) => {
         const cos = Math.cos(angle)
         const sin = Math.sin(angle)
         const shine = Math.sin(angle * 0.5) * 0.25
@@ -104,33 +157,20 @@ export default function Cup3D({ src, label, onInteract, className, crop }: Cup3D
         ctx.putImageData(output, 0, 0)
       }
 
-      const loop = (time: number) => {
-        if (dead) return
-        const state = stateRef.current
-        if (!state.dragging && !reducedRef.current) {
-          // Gentle idle sway while nobody is holding the cup
-          const idle = Math.sin(time / 1400) * 0.45
-          const damped = Math.abs(state.velocity) > 0.001
-          if (damped) {
-            state.velocity *= 0.94
-            state.angle += state.velocity
-            state.settledAt = time
-          } else {
-            state.angle += (idle - state.angle) * 0.03
-          }
-        }
-        if (Number.isNaN(lastDrawn) || Math.abs(state.angle - lastDrawn) > 0.004) {
-          draw(state.angle)
-          lastDrawn = state.angle
-        }
-        frame = requestAnimationFrame(loop)
-      }
-      frame = requestAnimationFrame(loop)
+      // Always draw initial frame immediately so the cup is visible even before scrolling
+      drawFn(stateRef.current.angle)
+      lastDrawn = stateRef.current.angle
+      if (inView && !reducedRef.current) startLoop()
     }
+
+    const onWake = () => startLoop()
+    canvas.addEventListener('pointerdown', onWake)
 
     return () => {
       dead = true
-      cancelAnimationFrame(frame)
+      stopLoop()
+      observer?.disconnect()
+      canvas.removeEventListener('pointerdown', onWake)
     }
   }, [src, crop?.x, crop?.y, crop?.w, crop?.h])
 

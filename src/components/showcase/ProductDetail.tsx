@@ -14,6 +14,15 @@ interface ProductDetailProps {
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
+const cropAspect = (crop: MenuProduct['crop']) => (crop.w * 1414) / (crop.h * 2000)
+
+const cropStyle = (crop: MenuProduct['crop']) => ({
+  left: `${(-crop.x / crop.w) * 100}%`,
+  top: `${(-crop.y / crop.h) * 100}%`,
+  width: `${100 / crop.w}%`,
+  height: `${100 / crop.h}%`,
+})
+
 export default function ProductDetail({ product, onClose, onPrev, onNext }: ProductDetailProps) {
   const { language, t } = useLanguage()
   const [artMissing, setArtMissing] = useState(false)
@@ -52,27 +61,39 @@ export default function ProductDetail({ product, onClose, onPrev, onNext }: Prod
               <AnimatePresence mode="wait" onExitComplete={() => setArtMissing(false)}>
                 <Fragment key={product.id}>
                   {!artMissing && (
-                    <motion.img
-                      src={product.image}
-                      alt={product.name}
-                      draggable="false"
-                      onError={() => setArtMissing(true)}
+                    <motion.div
                       initial={{ opacity: 0, scale: 0.94 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.96 }}
                       transition={{ duration: 0.4, ease: EASE }}
-                      className="km-detail__food"
-                    />
+                      className="km-detail__media"
+                    >
+                      <div
+                        className="km-detail__frame"
+                        style={{ ['--ar' as string]: cropAspect(product.crop) }}
+                      >
+                        <div className="km-crop-slot" style={cropStyle(product.crop)}>
+                          <img
+                            src={product.image}
+                            alt={product.name}
+                            draggable="false"
+                            decoding="async"
+                            onError={() => setArtMissing(true)}
+                            className="km-detail__food"
+                          />
+                        </div>
+                      </div>
+                    </motion.div>
                   )}
                 </Fragment>
               </AnimatePresence>
-              <span className="absolute left-5 top-5 z-10 font-mono text-[0.62rem] uppercase tracking-[0.2em] text-ivory/70 sm:left-7 sm:top-7">
+              <span className="absolute left-5 top-5 z-10 font-mono text-[0.62rem] uppercase tracking-[0.2em] text-ivory/75 sm:left-7 sm:top-7">
                 {product.category === 'makanan' ? t('showcase.makanan') : t('showcase.minuman')}
                 {copy.origin ? ` · ${copy.origin}` : ''}
               </span>
             </div>
 
-            <div className="relative z-10 flex max-h-[80svh] flex-col overflow-y-auto p-6 sm:p-8 md:max-h-none md:overflow-visible lg:p-10">
+            <div className="relative z-10 flex max-h-[60svh] flex-col overflow-y-auto p-6 sm:p-8 md:max-h-[92svh] lg:p-10">
               <button
                 type="button"
                 onClick={onClose}
@@ -85,10 +106,10 @@ export default function ProductDetail({ product, onClose, onPrev, onNext }: Prod
               <p className="pr-12 font-mono text-[0.6rem] uppercase tracking-[0.22em] text-gold">
                 {copy.origin ?? t('showcase.menuMinuman')}
               </p>
-              <h2 className="mt-3 max-w-[92%] font-display text-[clamp(2.4rem,4.2vw,3.4rem)] leading-[0.95] tracking-[-0.02em]">
+              <h2 className="mt-3 max-w-[92%] font-display text-[clamp(2.2rem,4.2vw,3.4rem)] leading-[0.95] tracking-[-0.02em]">
                 {product.name}
               </h2>
-              <p className="mt-3 text-sm font-medium text-terracotta">{copy.subtitle}</p>
+              <p className="mt-3 text-sm font-medium text-[#a9c0a1]">{copy.subtitle}</p>
               <p className="mt-5 max-w-[42ch] text-sm leading-7 text-ivory/72">{copy.description}</p>
               <p className="mt-3 max-w-[42ch] text-sm leading-7 text-ivory/58">{copy.detail}</p>
 

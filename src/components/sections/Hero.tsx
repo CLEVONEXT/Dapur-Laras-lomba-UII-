@@ -8,8 +8,14 @@ import WoodBackdrop from '../showcase/WoodBackdrop'
 const heroProduct = menuProducts[1] // Rujak Cingur — signature Jawa Timur
 const EASE = [0.22, 1, 0.36, 1] as const
 
-const cropStyle = { left: `${(-0.0569 / 0.8904) * 100}%`, top: `${(-0.345 / 0.415) * 100}%`, width: `${100 / 0.8904}%`, height: `${100 / 0.415}%` }
-const heroAspect = (0.8904 * 1414) / (0.415 * 2000)
+const heroCrop = heroProduct.crop
+const cropStyle = {
+  left: `${(-heroCrop.x / heroCrop.w) * 100}%`,
+  top: `${(-heroCrop.y / heroCrop.h) * 100}%`,
+  width: `${100 / heroCrop.w}%`,
+  height: `${100 / heroCrop.h}%`,
+}
+const heroAspect = (heroCrop.w * 1414) / (heroCrop.h * 2000)
 
 export default function Hero() {
   const reduced = useReducedMotion()
@@ -102,20 +108,26 @@ export default function Hero() {
             className="relative"
           >
             <div className="grain relative aspect-[4/5] max-h-[680px] overflow-hidden rounded-[1.8rem] border border-charcoal/12 shadow-[0_40px_100px_-46px_rgb(36_28_24/55%)] sm:rounded-[2.4rem]">
-              <WoodBackdrop product={heroProduct} />
+              <WoodBackdrop product={heroProduct} priority />
               <div className="pointer-events-none absolute inset-0 z-[2] bg-gradient-to-t from-espresso/78 via-transparent to-espresso/24" />
               {!artMissing && (
-                <div
-                  className="absolute inset-x-[9%] bottom-[14%] top-[9%] z-[3]"
-                  style={{ aspectRatio: String(heroAspect) }}
-                >
-                  <img
-                    src={heroProduct.image}
-                    alt={heroProduct.name}
-                    onError={() => setArtMissing(true)}
-                    className="km-hero__img absolute object-contain drop-shadow-[0_36px_28px_rgba(0,0,0,0.5)]"
-                    style={cropStyle}
-                  />
+                <div className="km-hero__media pointer-events-none absolute inset-x-[7%] bottom-[16%] top-[9%] z-[3] flex items-center justify-center overflow-hidden">
+                  <div
+                    className="km-hero__frame relative overflow-hidden"
+                    style={{ ['--ar' as string]: heroAspect }}
+                  >
+                    <div className="km-crop-slot" style={cropStyle}>
+                      <img
+                        src={heroProduct.image}
+                        alt={heroProduct.name}
+                        loading="eager"
+                        fetchPriority="high"
+                        decoding="async"
+                        onError={() => setArtMissing(true)}
+                        className="km-food object-contain"
+                      />
+                    </div>
+                  </div>
                 </div>
               )}
               <div className="absolute inset-x-5 bottom-5 z-[4] flex items-end justify-between gap-4">

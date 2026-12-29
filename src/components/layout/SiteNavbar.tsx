@@ -33,7 +33,9 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
   const [query, setQuery] = useState('')
   const [mobileOpen, setMobileOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
+  const searchBoxRef = useRef<HTMLDivElement>(null)
   const lastScroll = useRef(0)
+  const navLockUntil = useRef(0)
 
   // Desktop: bar shrinks once the user scrolls down, expands again on scroll up
   useEffect(() => {
@@ -46,6 +48,8 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
         setScrolled(y > 24)
         if (reduced) {
           setCompact(false)
+        } else if (performance.now() < navLockUntil.current) {
+          // Keep bar width stable while jumping to a section so the active capsule slides cleanly
         } else if (y > 120 && y > lastScroll.current + 3) {
           setCompact(true)
         } else if (y < lastScroll.current - 3 || y < 120) {
@@ -62,24 +66,58 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
     }
   }, [reduced])
 
-  // Track the section currently in view so the active nav item gets its black capsule
+  // Track the section currently in view using a monotonic scroll-spy line so the
+  // active capsule never bounces back and forth between adjacent sections.
   useEffect(() => {
-    const ids = LINKS.map((link) => link.id)
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-        if (visible?.target?.id) setActiveSection(visible.target.id)
-      },
-      { rootMargin: '-30% 0px -55% 0px', threshold: [0.05, 0.25, 0.5] },
-    )
-    ids.forEach((id) => {
-      const node = document.getElementById(id)
-      if (node) observer.observe(node)
-    })
-    return () => observer.disconnect()
+    const orderedIds = ['beranda', 'menu', 'pesanan', 'cerita', 'kontak']
+    let frame = 0
+
+    const updateActive = () => {
+      frame = 0
+      if (performance.now() < navLockUntil.current) return
+
+      const scrollY = window.scrollY
+      const docHeight = document.documentElement.scrollHeight
+      if (scrollY + window.innerHeight >= docHeight - 24) {
+        setActiveSection('kontak')
+        return
+      }
+
+      const probe = scrollY + Math.min(window.innerHeight * 0.32, 260)
+      let current = 'beranda'
+      for (const id of orderedIds) {
+        const node = document.getElementById(id)
+        if (!node) continue
+        if (node.offsetTop <= probe) current = id
+      }
+      setActiveSection(current === 'pesanan' ? 'menu' : current)
+    }
+
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(updateActive)
+    }
+
+    updateActive()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
   }, [])
+
+  // Close search dropdown when clicking outside
+  useEffect(() => {
+    if (!searchOpen) return
+    const onPointerDown = (event: PointerEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(event.target as Node)) {
+        setSearchOpen(false)
+      }
+    }
+    document.addEventListener('pointerdown', onPointerDown)
+    return () => document.removeEventListener('pointerdown', onPointerDown)
+  }, [searchOpen])
 
   // Escape closes every open panel
   useEffect(() => {
@@ -121,6 +159,7 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
     setSearchOpen(false)
     if (id === 'beranda' || id === 'menu' || id === 'cerita' || id === 'kontak') {
       const section = SECTION_TO_NAV[id]
+      navLockUntil.current = performance.now() + (reduced ? 80 : 900)
       setActiveSection(id)
       if (section) onNavigateToProduct('', section)
       document.getElementById(id)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
@@ -179,7 +218,7 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
             </a>
 
             {/* Search right beside the logo name */}
-            <div className="relative ml-1 hidden min-w-0 flex-1 sm:block sm:max-w-[290px]">
+            <div ref={searchBoxRef} className="relative ml-1 hidden min-w-0 flex-1 sm:block sm:max-w-[290px]">
               <form onSubmit={runSearch} role="search" className="relative">
                 <Search
                   className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/70"
@@ -288,7 +327,7 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
                     {isActive && (
                       <motion.span
                         layoutId="km-desktop-nav-capsule"
-                        transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 34 }}
+                        transition={reduced ? { duration: 0 } : { duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                         className="absolute inset-0 rounded-full bg-charcoal shadow-[0_10px_24px_-12px_rgb(36_28_24/80%)]"
                       />
                     )}
@@ -322,7 +361,7 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
             <a
               href="#menu"
               onClick={(e) => go(e, '#menu')}
-              className="shrink-0 rounded-full bg-chili px-4 py-2 text-[0.76rem] font-bold text-paper hover:bg-chili-dark"
+              className="shrink-0 rounded-full bg-chili px-4 py-2 text-[0.76rem] font-bold text-paper shadow-[0_10px_22px_-14px_rgb(127_32_32/80%)] hover:-translate-y-0.5 hover:bg-chili-dark"
             >
               {t('nav.menuLabel')}
             </a>

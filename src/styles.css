@@ -116,10 +116,6 @@
 }
 
 .glass-nav--compact {
-  border-radius: 999px;
-}
-
-.glass-nav--compact {
   border-radius: 1.15rem;
 }
 

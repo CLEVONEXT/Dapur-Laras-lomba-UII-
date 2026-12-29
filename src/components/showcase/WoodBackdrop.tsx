@@ -4,6 +4,8 @@ interface WoodBackdropProps {
   product: Pick<MenuProduct, 'woodBg' | 'accent'>
   /** Extra darkening for the modal art panel */
   dim?: boolean
+  /** Load eagerly for above-the-fold hero imagery */
+  priority?: boolean
   className?: string
 }
 
@@ -12,14 +14,15 @@ interface WoodBackdropProps {
  * (public/background_kayu_01…10.png), one per product, with a soft
  * warm scrim so the food and copy stay legible over the grain.
  */
-export default function WoodBackdrop({ product, dim = false, className = '' }: WoodBackdropProps) {
+export default function WoodBackdrop({ product, dim = false, priority = false, className = '' }: WoodBackdropProps) {
   return (
     <div className={`km-wood ${className}`} aria-hidden="true">
       <img
         src={product.woodBg}
         alt=""
         draggable="false"
-        loading="lazy"
+        loading={priority ? 'eager' : 'lazy'}
+        fetchPriority={priority ? 'high' : undefined}
         decoding="async"
         className="km-wood__img"
       />

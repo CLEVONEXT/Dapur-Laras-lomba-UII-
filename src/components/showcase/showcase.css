@@ -83,16 +83,7 @@
   pointer-events: none;
 }
 
-.km-backdrop {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-}
-
-.km-backdrop__wash {
-  position: absolute;
-  inset: 0;
-}
+/* ---------- stage backdrop ---------- */
 
 /* ---------- wooden product backdrop ---------- */
 
@@ -135,50 +126,6 @@
   position: absolute;
   inset: 0;
   background: rgb(12 8 6 / 38%);
-}
-
-.km-backdrop__glow {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(46% 52% at var(--glow-x) var(--glow-y),
-      var(--bd-glow),
-      transparent 72%);
-  mix-blend-mode: screen;
-  opacity: 0.8;
-}
-
-.km-backdrop__pattern {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  color: var(--bd-accent);
-  opacity: 0.075;
-}
-
-.km-backdrop__motif {
-  position: absolute;
-  z-index: 1;
-  padding: 0 0.06em;
-  font-family: var(--font-display);
-  font-size: clamp(5rem, 13vw, 12rem);
-  font-style: italic;
-  font-weight: 500;
-  line-height: 0.82;
-  letter-spacing: -0.04em;
-  white-space: nowrap;
-  color: transparent;
-  -webkit-text-stroke: 1px color-mix(in srgb, var(--bd-accent) 55%, transparent);
-  opacity: 0.32;
-  transform: rotate(var(--bd-motif-rot));
-  pointer-events: none;
-}
-
-.km-backdrop__frame {
-  position: absolute;
-  inset: 0;
-  box-shadow: inset 0 0 160px 30px rgb(0 0 0 / 42%);
-  background: var(--bd-frame);
 }
 
 .km-stage__vignette {
@@ -258,6 +205,7 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  container-type: size;
   transform-style: preserve-3d;
 }
 
@@ -267,38 +215,32 @@
   justify-content: center;
   width: 100%;
   height: 100%;
+  container-type: size;
   transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* Per-photo framing: the transparent PNGs have baked-in empty margins,
    so each asset is cropped to its visible box (complete product, no
-   unwanted clipping) and scaled to fill its stage.
+   unwanted clipping) and scaled to fit its container without distortion.
    --ar is the pixel aspect ratio of that visible box, set per product. */
 .km-food-frame {
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-}
-
-.km-food-frame--dish,
-.km-food-frame--cup {
-  /* Fit inside the stage on both axes while preserving the product's aspect ratio */
-  width: 100%;
-  height: auto;
-  max-width: min(100%, 860px);
-  max-height: 100%;
+  width: min(100cqw, calc(100cqh * var(--ar, 1.2)));
   aspect-ratio: var(--ar, 1.2);
   margin: auto;
   overflow: hidden;
 }
 
+.km-food-frame--dish {
+  max-width: 860px;
+}
+
 .km-food-frame--cup {
-  max-width: min(100%, 560px);
+  max-width: 560px;
 }
 
 .km-crop-slot {
@@ -310,7 +252,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: fill;
+  object-fit: contain;
   pointer-events: auto;
   filter: drop-shadow(0 30px 26px rgb(0 0 0 / 55%)) drop-shadow(0 10px 10px rgb(0 0 0 / 30%));
   transition: filter 0.4s ease;
@@ -325,11 +267,14 @@
   cursor: grabbing;
 }
 
-.km-hero__img {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: scale(1);
+.km-hero__media {
+  container-type: size;
+}
+
+.km-hero__frame {
+  width: min(100cqw, calc(100cqh * var(--ar, 1.2)));
+  aspect-ratio: var(--ar, 1.2);
+  margin: auto;
 }
 
 .km-stage__caption {
@@ -400,14 +345,6 @@
   align-items: center;
   gap: 0.9rem;
   pointer-events: none;
-}
-
-.km-progress__count {
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  letter-spacing: 0.16em;
-  color: rgb(243 236 224 / 70%);
-  white-space: nowrap;
 }
 
 .km-progress__track {
@@ -485,7 +422,7 @@
   margin-top: 0.7rem;
   font-size: 0.84rem;
   font-weight: 600;
-  color: var(--color-terracotta);
+  color: #a9c0a1;
 }
 
 .km-panel__desc {
@@ -724,31 +661,48 @@
 
 .km-detail__art {
   position: relative;
-  min-height: 320px;
+  min-height: 280px;
   overflow: hidden;
   background: #1a120e;
+}
+
+@media (min-width: 768px) {
+  .km-detail__art {
+    min-height: 460px;
+  }
 }
 
 .km-detail__shade {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, rgb(10 7 5 / 10%) 0%, rgb(10 7 5 / 46%) 100%);
+  background: linear-gradient(180deg, rgb(10 7 5 / 12%) 0%, rgb(10 7 5 / 48%) 100%);
+}
+
+.km-detail__media {
+  position: absolute;
+  inset: clamp(3rem, 5vw, 4.2rem) clamp(1.2rem, 3.5vw, 2.8rem) clamp(1.2rem, 3vw, 2.2rem);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+  pointer-events: none;
+}
+
+.km-detail__frame {
+  position: relative;
+  width: min(100cqw, calc(100cqh * var(--ar, 1)));
+  aspect-ratio: var(--ar, 1);
+  overflow: hidden;
 }
 
 .km-detail__food {
-  position: absolute;
-  inset: clamp(3.4rem, 6vw, 4.6rem) clamp(1rem, 4vw, 3rem) clamp(1rem, 3vw, 2rem);
-  z-index: 2;
-  width: calc(100% - clamp(2rem, 8vw, 6rem));
-  height: calc(100% - clamp(4.4rem, 9vw, 6.6rem));
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   filter: drop-shadow(0 36px 26px rgb(0 0 0 / 50%));
-}
-
-.km-detail__food--glass {
-  transform: scale(0.94);
-  opacity: 0.92;
 }
 
 /* ---------- responsive ---------- */
@@ -799,14 +753,7 @@
 
   .km-food-frame--dish,
   .km-food-frame--cup {
-    width: 100%;
     max-width: 100%;
-  }
-
-  .km-hero__food {
-    inset: 5% 8% 11% 8%;
-    width: 84%;
-    height: 84%;
   }
 
   .km-hint {
@@ -874,52 +821,39 @@
   overflow: hidden;
 }
 
-/* Drinks use the full media band so the glass reads as tall as possible. */
+/* Drinks use the full media band so the glass reads as tall as possible,
+   while staying clear of the "spin" hint at the bottom-left. */
 .km-pick__media--drink {
-  padding: 0.55rem 0.7rem 0.65rem;
+  padding: 0.55rem 0.7rem 1.4rem;
 }
 
-/* The frame is a pure box: it fills the media height, and its width follows the
-   product's visible aspect ratio, clamped to the media so nothing is cut off. */
+.km-pick__box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+}
+
+/* The frame strictly preserves the product's visible aspect ratio inside
+   its container so nothing is ever stretched or cut off at any viewport. */
 .km-pick__frame {
   position: relative;
   display: block;
-  height: 100%;
-  max-height: 100%;
-  max-width: 100%;
-  width: auto;
+  width: min(100cqw, calc(100cqh * var(--ar, 1)));
   aspect-ratio: var(--ar, 1);
   margin: auto;
   overflow: hidden;
   transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Dishes are wider than tall: let them span the card width instead of the height. */
-.km-pick__media:not(.km-pick__media--drink) .km-pick__frame {
-  width: 100%;
-  height: auto;
-  max-height: 100%;
-}
-
 .group:hover .km-pick__frame {
   transform: scale(1.03);
 }
 
-/* Glass fills the media height while preserving its own aspect ratio. */
-.km-pick__media--drink .km-pick__frame {
-  height: 100%;
-  max-height: 100%;
-  width: auto;
-  max-width: 100%;
-  aspect-ratio: var(--ar, 0.7);
-}
-
-/* Keep the glass clear of the "spin" hint at the bottom-left. */
-.km-pick__media--drink {
-  padding-bottom: 1.35rem;
-}
-
 .km-pick__hit {
+  position: relative;
   display: block;
   width: 100%;
   height: 100%;
@@ -930,7 +864,7 @@
   display: block;
   width: 100%;
   height: 100%;
-  object-fit: fill;
+  object-fit: contain;
   filter: drop-shadow(0 16px 14px rgb(36 28 24 / 30%)) drop-shadow(0 5px 5px rgb(36 28 24 / 16%));
   transition: filter 0.4s ease;
 }
@@ -999,10 +933,4 @@
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--color-brown);
-}
-
-.km-detail__wrap {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
 }

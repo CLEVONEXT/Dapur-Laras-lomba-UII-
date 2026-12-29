@@ -10,6 +10,13 @@ interface OrderPickerProps {
 /** Visible crop box of a product PNG as fractions of the 1414×2000 asset */
 const cropAspect = (crop: MenuProduct['crop']) => (crop.w * 1414) / (crop.h * 2000)
 
+const cropStyle = (crop: MenuProduct['crop']) => ({
+  left: `${(-crop.x / crop.w) * 100}%`,
+  top: `${(-crop.y / crop.h) * 100}%`,
+  width: `${100 / crop.w}%`,
+  height: `${100 / crop.h}%`,
+})
+
 /**
  * "Pilih pesanan" — 5 makanan di atas, 5 minuman di bawah, kartu seragam.
  * Media bersih tanpa latar kayu: makanan tampil sebagai foto utuh,
@@ -33,24 +40,35 @@ export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
       >
         {/* Media: clean surface, product as the focal point */}
         <div className={`km-pick__media${isDrink ? ' km-pick__media--drink' : ''}`}>
-          <div className="km-pick__frame" style={{ ['--ar' as string]: cropAspect(product.crop) }}>
-            {isDrink ? (
-              <Cup3D
-                src={product.image}
-                label={product.name}
-                className="km-pick__cup"
-                crop={product.crop}
-              />
-            ) : (
-              <button
-                type="button"
-                aria-label={`${t('picker.view')} — ${product.name}`}
-                onClick={() => onOpenDetail(product.id)}
-                className="km-pick__hit"
-              >
-                <img src={product.image} alt={product.name} loading="lazy" draggable="false" className="km-pick__img" />
-              </button>
-            )}
+          <div className="km-pick__box">
+            <div className="km-pick__frame" style={{ ['--ar' as string]: cropAspect(product.crop) }}>
+              {isDrink ? (
+                <Cup3D
+                  src={product.image}
+                  label={product.name}
+                  className="km-pick__cup"
+                  crop={product.crop}
+                />
+              ) : (
+                <button
+                  type="button"
+                  aria-label={`${t('picker.view')} — ${product.name}`}
+                  onClick={() => onOpenDetail(product.id)}
+                  className="km-pick__hit"
+                >
+                  <div className="km-crop-slot" style={cropStyle(product.crop)}>
+                    <img
+                      src={product.image}
+                      alt={product.name}
+                      loading="lazy"
+                      decoding="async"
+                      draggable="false"
+                      className="km-pick__img"
+                    />
+                  </div>
+                </button>
+              )}
+            </div>
           </div>
           {isDrink && (
             <span className="km-pick__hint">
@@ -60,18 +78,18 @@ export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
           )}
         </div>
 
-        <div className="flex flex-1 flex-col gap-1 p-4">
-          <span className="font-mono text-[0.56rem] uppercase tracking-[0.18em] text-chili">
+        <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
+          <span className="font-mono text-[0.54rem] uppercase tracking-[0.18em] text-chili sm:text-[0.56rem]">
             {copy.origin ?? t('showcase.menuMinuman')}
           </span>
-          <h4 className="font-display text-[1.45rem] font-semibold leading-tight tracking-[-0.02em] text-charcoal">
+          <h4 className="font-display text-[1.2rem] font-semibold leading-tight tracking-[-0.02em] text-charcoal sm:text-[1.45rem]">
             {product.name}
           </h4>
-          <p className="text-[0.78rem] leading-6 text-brown/85">{copy.subtitle}</p>
+          <p className="text-[0.74rem] leading-5 text-brown/85 sm:text-[0.78rem] sm:leading-6">{copy.subtitle}</p>
           <button
             type="button"
             onClick={() => onOpenDetail(product.id)}
-            className="mt-auto inline-flex items-center gap-1.5 self-start pt-3 text-[0.74rem] font-bold text-chili"
+            className="mt-auto inline-flex items-center gap-1.5 self-start pt-3 text-[0.74rem] font-bold text-chili hover:text-chili-dark"
           >
             {t('picker.view')}
             <ArrowUpRight

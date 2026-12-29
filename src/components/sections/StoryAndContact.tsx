@@ -59,7 +59,7 @@ export function ContactSection() {
 
         <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
           {/* Google Maps embed */}
-          <div className="relative min-h-[320px] overflow-hidden rounded-[1.6rem] border border-brown/15 bg-paper shadow-[0_30px_80px_-56px_rgb(36_28_24/55%)]">
+          <div className="relative min-h-[320px] overflow-hidden rounded-[1.6rem] border border-brown/15 bg-paper shadow-[0_30px_80px_-56px_rgb(36_28_24/55%)] lg:min-h-full">
             <iframe
               title={t('contact.mapTitle')}
               src={siteConfig.mapEmbed}
@@ -72,7 +72,7 @@ export function ContactSection() {
               href={siteConfig.mapShortLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-charcoal px-4 py-2 text-[0.72rem] font-semibold text-paper shadow-lg hover:bg-espresso"
+              className="absolute bottom-4 left-4 inline-flex items-center gap-2 rounded-full bg-charcoal/95 px-4 py-2 text-[0.72rem] font-semibold text-paper shadow-lg backdrop-blur-sm hover:-translate-y-0.5 hover:bg-espresso"
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               {t('contact.mapOpen')}
@@ -121,7 +121,7 @@ export function ContactSection() {
 
             <div className="rounded-[1.4rem] border border-brown/15 bg-paper p-6">
               <div className="flex items-start gap-4">
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-gold/20 text-gold">
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sand/45 text-brown">
                   <Clock className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">

@@ -107,7 +107,7 @@
   width: min(64vw, 330px);
   height: auto;
   filter: drop-shadow(0 24px 30px rgb(0 0 0 / 50%));
-  animation: km-pop-logo 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  animation: km-pop 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) both;
 }
 
 .km-splash__welcome {
@@ -116,7 +116,7 @@
   font-size: clamp(2rem, 5vw, 3.2rem);
   font-weight: 600;
   line-height: 1.1;
-  animation: km-up 0.8s 2.1s both;
+  animation: km-up 0.8s 0.5s both;
 }
 
 .km-splash__welcome small {
@@ -169,17 +169,6 @@
 }
 
 @keyframes km-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6) rotate(-12deg);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) rotate(0deg);
-  }
-}
-
-@keyframes km-pop-logo {
   from {
     opacity: 0;
     transform: scale(0.6) rotate(-12deg);

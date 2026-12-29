@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BookOpen, Home, MapPin, UtensilsCrossed } from 'lucide-react'
-import { motion } from 'motion/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { useLanguage } from '../../i18n/LanguageContext'
 
 interface MobileBottomBarProps {
@@ -16,24 +16,47 @@ const ITEMS = [
 
 export function MobileBottomBar({ onNavigate }: MobileBottomBarProps) {
   const { t } = useLanguage()
+  const reduced = useReducedMotion()
   const [active, setActive] = useState<string>('beranda')
+  const navLockUntil = useRef(0)
 
   useEffect(() => {
-    const ids = ITEMS.map((item) => item.id)
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0]
-        if (visible?.target?.id) setActive(visible.target.id)
-      },
-      { rootMargin: '-35% 0px -55% 0px', threshold: [0.05, 0.25, 0.5] },
-    )
-    ids.forEach((id) => {
-      const node = document.getElementById(id)
-      if (node) observer.observe(node)
-    })
-    return () => observer.disconnect()
+    const orderedIds = ['beranda', 'menu', 'pesanan', 'cerita', 'kontak']
+    let frame = 0
+
+    const updateActive = () => {
+      frame = 0
+      if (performance.now() < navLockUntil.current) return
+
+      const scrollY = window.scrollY
+      const docHeight = document.documentElement.scrollHeight
+      if (scrollY + window.innerHeight >= docHeight - 24) {
+        setActive('kontak')
+        return
+      }
+
+      const probe = scrollY + Math.min(window.innerHeight * 0.32, 260)
+      let current = 'beranda'
+      for (const id of orderedIds) {
+        const node = document.getElementById(id)
+        if (!node) continue
+        if (node.offsetTop <= probe) current = id
+      }
+      setActive(current === 'pesanan' ? 'menu' : current)
+    }
+
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(updateActive)
+    }
+
+    updateActive()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onScroll, { passive: true })
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onScroll)
+      if (frame) cancelAnimationFrame(frame)
+    }
   }, [])
 
   return (
@@ -52,9 +75,10 @@ export function MobileBottomBar({ onNavigate }: MobileBottomBarProps) {
                 <button
                   type="button"
                   onClick={() => {
+                    navLockUntil.current = performance.now() + (reduced ? 80 : 900)
                     setActive(item.id)
                     onNavigate(item.id)
-                    document.getElementById(item.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    document.getElementById(item.id)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
                   }}
                   aria-current={isActive ? 'true' : undefined}
                   className={`relative flex w-full flex-col items-center justify-center rounded-xl px-1 py-1.5 ${isActive ? 'text-chili' : 'text-charcoal/65'
@@ -63,7 +87,7 @@ export function MobileBottomBar({ onNavigate }: MobileBottomBarProps) {
                   {isActive && (
                     <motion.span
                       layoutId="km-mobile-bottom-active"
-                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                      transition={reduced ? { duration: 0 } : { duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
                       className="absolute inset-0 rounded-xl border border-chili/15 bg-chili/8"
                     />
                   )}

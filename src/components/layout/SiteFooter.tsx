@@ -15,7 +15,7 @@ export default function SiteFooter() {
   ]
 
   return (
-    <footer className="relative overflow-hidden bg-charcoal pb-28 pt-14 text-paper md:pb-12">
+    <footer className="relative overflow-hidden bg-charcoal pb-28 pt-14 text-paper lg:pb-12">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-44 left-1/2 h-96 w-[44rem] -translate-x-1/2 rounded-full bg-chili/25 blur-[110px]"
@@ -85,12 +85,12 @@ export default function SiteFooter() {
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#e2b578]" aria-hidden="true" />
                 {siteConfig.address}
               </p>
-              <p className="text-xs leading-6 text-paper/48">{siteConfig.hours}</p>
+              <p className="text-xs leading-6 text-paper/62">{siteConfig.hours}</p>
             </div>
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 pt-7 text-[10px] text-paper/42 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 pt-7 text-[10px] text-paper/60 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {siteConfig.name}. {t('footer.rights')}
           </p>
