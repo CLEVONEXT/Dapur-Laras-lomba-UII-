@@ -411,7 +411,7 @@ export default function Showcase({
                 </button>
                 <button
                   type="button"
-                  onClick={() => addItem(product.id)}
+                  onClick={(event) => addItem(product.id, event.currentTarget)}
                   aria-label={
                     language === 'id'
                       ? `Tambah ${product.name} ke keranjang`

@@ -1,9 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Menu, Search, ShoppingBag, X } from 'lucide-react'
+import { Menu, Search, X } from 'lucide-react'
 import { menuProducts, localizedProduct } from '../../data/kedaiMamaLia'
 import { useLanguage } from '../../i18n/LanguageContext'
-import { useCart } from '../../context/CartContext'
 
 const LINKS = [
   { id: 'beranda', href: '#beranda', key: 'nav.home' },
@@ -26,7 +25,6 @@ interface SiteNavbarProps {
 
 export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNavbarProps) {
   const { language, setLanguage, t } = useLanguage()
-  const { totalCount, openCart } = useCart()
   const reduced = useReducedMotion()
   const [compact, setCompact] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -207,7 +205,7 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
                     compact ? 'text-[1.35rem]' : 'text-[1.65rem]'
                   }`}
                 >
-                  Kedai <span className="text-chili">Mama Lia</span>
+                  Kedai <span className="text-chili">Mama Liya</span>
                 </span>
                 <span
                   className={`mt-0.5 font-mono uppercase tracking-[0.24em] text-brown/65 ${
@@ -360,20 +358,6 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={openCart}
-              aria-label={language === 'id' ? `Buka keranjang (${totalCount} item)` : `Open cart (${totalCount} items)`}
-              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-brown/16 bg-paper/70 text-charcoal hover:border-chili hover:bg-paper hover:text-chili"
-            >
-              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-              {totalCount > 0 && (
-                <span className="absolute -right-1 -top-1 grid min-w-[1.2rem] h-[1.2rem] place-items-center rounded-full bg-chili px-1 font-mono text-[0.6rem] font-bold leading-none text-paper shadow-sm">
-                  {totalCount > 99 ? '99+' : totalCount}
-                </span>
-              )}
-            </button>
-
             <a
               href="#menu"
               onClick={(e) => go(e, '#menu')}
@@ -395,7 +379,7 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
           <a href="#beranda" onClick={(e) => go(e, '#beranda')} className="flex min-w-0 items-center gap-2">
             <img src="/brand/logo-kedai-mama-lia.webp" alt="" className="h-9 w-9 shrink-0 object-contain" />
             <span className="truncate font-display text-[1.3rem] font-medium italic leading-none tracking-[-0.01em] text-charcoal">
-              Kedai <span className="text-chili">Mama Lia</span>
+              Kedai <span className="text-chili">Mama Liya</span>
             </span>
           </a>
           <div className="flex items-center gap-2">
@@ -414,19 +398,6 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
                 </button>
               ))}
             </div>
-            <button
-              type="button"
-              onClick={openCart}
-              aria-label={language === 'id' ? `Buka keranjang (${totalCount} item)` : `Open cart (${totalCount} items)`}
-              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-brown/16 bg-paper/70 text-charcoal"
-            >
-              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
-              {totalCount > 0 && (
-                <span className="absolute -right-1 -top-1 grid min-w-[1.15rem] h-[1.15rem] place-items-center rounded-full bg-chili px-1 font-mono text-[0.56rem] font-bold leading-none text-paper shadow-sm">
-                  {totalCount > 99 ? '99+' : totalCount}
-                </span>
-              )}
-            </button>
             <button
               type="button"
               className="grid h-10 w-10 place-items-center rounded-full border border-brown/16 text-charcoal"
@@ -465,7 +436,7 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
             >
               <div className="flex items-center justify-between gap-2 px-2 pb-2">
                 <span className="font-display text-lg font-medium italic text-charcoal">
-                  Kedai <span className="text-chili">Mama Lia</span>
+                  Kedai <span className="text-chili">Mama Liya</span>
                 </span>
                 <button
                   type="button"

@@ -9,7 +9,7 @@ export interface MenuProduct {
   origin: string | null
   /** Short subtitle written from the asset filename / existing product data */
   subtitle: string
-  /** Existing product description preserved from the previous Kedai Mama Lia data */
+  /** Existing product description preserved from the previous Kedai Mama Liya data */
   description: string
   /** Flavour notes kept generic and factual — no invented claims */
   flavourNotes: string[]

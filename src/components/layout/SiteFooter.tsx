@@ -5,7 +5,7 @@ import { useLanguage } from '../../i18n/LanguageContext'
 export default function SiteFooter() {
   const { t } = useLanguage()
   const year = new Date().getFullYear()
-  const wa = whatsappHref('Halo Kedai Mama Lia, saya ingin bertanya tentang menu.')
+  const wa = whatsappHref('Halo Kedai Mama Liya, saya ingin bertanya tentang menu.')
 
   const links = [
     { href: '#beranda', key: 'nav.home' },
@@ -27,7 +27,7 @@ export default function SiteFooter() {
               <img src="/brand/logo-kedai-mama-lia.webp" alt="" className="h-11 w-11 object-contain" />
               <span className="flex flex-col leading-none">
                 <span className="font-display text-[2rem] font-medium italic tracking-[-0.01em]">
-                  Kedai <span className="text-gold">Mama Lia</span>
+                  Kedai <span className="text-gold">Mama Liya</span>
                 </span>
                 <span className="mt-1 font-mono text-[0.52rem] uppercase tracking-[0.24em] text-paper/55">
                   {t('brand.tagline')}

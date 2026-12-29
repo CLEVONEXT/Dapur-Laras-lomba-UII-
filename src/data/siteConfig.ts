@@ -1,11 +1,11 @@
 /**
- * Brand-level copy & contact details for Kedai Mama Lia.
+ * Brand-level copy & contact details for Kedai Mama Liya.
  * Structure and regional facts live in `menuProducts` (kedaiMamaLia.ts).
  */
 const ADDRESS_LINE = 'Perum Quality Garden Blok G5 No 20, Gamping, Krian, Sidoarjo, Jawa Timur'
 
 export const siteConfig = {
-  name: 'Kedai Mama Lia',
+  name: 'Kedai Mama Liya',
   tagline: 'Rasa yang punya asal',
   /** Ordering number for WhatsApp (international format, no + / spaces) */
   whatsapp: '6285743295086',

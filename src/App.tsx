@@ -11,6 +11,7 @@ import { ContactSection, StorySection } from './components/sections/StoryAndCont
 import { LanguageProvider } from './i18n/LanguageContext'
 import { CartProvider } from './context/CartContext'
 import { CartDrawer } from './components/ui/CartDrawer'
+import { FloatingBasket } from './components/ui/FloatingBasket'
 import { productIndexById } from './data/kedaiMamaLia'
 
 type NavSection = 'beranda' | 'menu' | 'cerita' | 'kontak'
@@ -67,6 +68,7 @@ export default function App() {
             </main>
             <SiteFooter />
             <MobileBottomBar onNavigate={(section) => navigateToProduct('', section)} />
+            <FloatingBasket />
             <CartDrawer />
           </div>
         </MotionConfig>

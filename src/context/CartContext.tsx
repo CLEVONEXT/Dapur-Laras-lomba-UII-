@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from 'react'
 import { menuProducts, type MenuProduct } from '../data/kedaiMamaLia'
 
@@ -22,6 +23,21 @@ export interface CartItem {
   quantity: number
 }
 
+export interface FlyingCartItem {
+  key: number
+  product: MenuProduct
+  startX: number
+  startY: number
+  targetX: number
+  targetY: number
+}
+
+/** Tightly-cropped transparent webp path matching `public/km/public/menu/` */
+export function menuCutoutSrc(productId: string): string {
+  const file = productId === 'es-cappuccino-cincau' ? 'es-capucino-cincau' : productId
+  return `/km/public/menu/${file}.webp`
+}
+
 interface CartContextValue {
   items: CartItem[]
   totalCount: number
@@ -30,10 +46,13 @@ interface CartContextValue {
   hasAllPrices: boolean
   isOpen: boolean
   lastAddedId: string | null
+  flyingItems: FlyingCartItem[]
+  basketBumpCount: number
+  basketRef: RefObject<HTMLButtonElement | null>
   openCart: () => void
   closeCart: () => void
   toggleCart: () => void
-  addItem: (productId: string) => void
+  addItem: (productId: string, sourceElement?: HTMLElement | null) => void
   updateQuantity: (productId: string, quantity: number) => void
   removeItem: (productId: string) => void
   clearCart: () => void
@@ -76,7 +95,12 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const [entries, setEntries] = useState<StoredCartEntry[]>(readStoredCart)
   const [isOpen, setIsOpen] = useState(false)
   const [lastAddedId, setLastAddedId] = useState<string | null>(null)
+  const [flyingItems, setFlyingItems] = useState<FlyingCartItem[]>([])
+  const [basketBumpCount, setBasketBumpCount] = useState(0)
   const feedbackTimer = useRef<number | undefined>(undefined)
+  const flySeq = useRef(0)
+  const basketRef = useRef<HTMLButtonElement | null>(null)
+  const flyTimers = useRef<number[]>([])
 
   useEffect(() => {
     try {
@@ -89,6 +113,8 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     return () => {
       if (feedbackTimer.current) window.clearTimeout(feedbackTimer.current)
+      flyTimers.current.forEach((id) => window.clearTimeout(id))
+      flyTimers.current = []
     }
   }, [])
 
@@ -96,8 +122,10 @@ export function CartProvider({ children }: { children: ReactNode }) {
   const closeCart = useCallback(() => setIsOpen(false), [])
   const toggleCart = useCallback(() => setIsOpen((prev) => !prev), [])
 
-  const addItem = useCallback((productId: string) => {
-    if (!validIds.has(productId)) return
+  const addItem = useCallback((productId: string, sourceElement?: HTMLElement | null) => {
+    const product = productById.get(productId)
+    if (!product) return
+
     setEntries((prev) => {
       const existing = prev.find((item) => item.id === productId)
       if (existing) {
@@ -110,6 +138,35 @@ export function CartProvider({ children }: { children: ReactNode }) {
     setLastAddedId(productId)
     if (feedbackTimer.current) window.clearTimeout(feedbackTimer.current)
     feedbackTimer.current = window.setTimeout(() => setLastAddedId(null), 1200)
+
+    // Launch flying product animation towards the floating woven basket
+    if (typeof window !== 'undefined') {
+      const originNode = sourceElement ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null)
+      const originRect = originNode?.getBoundingClientRect()
+      const startX = originRect && (originRect.width > 0 || originRect.height > 0)
+        ? originRect.left + originRect.width / 2
+        : window.innerWidth / 2
+      const startY = originRect && (originRect.width > 0 || originRect.height > 0)
+        ? originRect.top + originRect.height / 2
+        : window.innerHeight / 2
+
+      const basketRect = basketRef.current?.getBoundingClientRect()
+      const targetX = basketRect
+        ? basketRect.left + basketRect.width / 2
+        : window.innerWidth - 64
+      const targetY = basketRect
+        ? basketRect.top + basketRect.height * 0.48
+        : window.innerHeight - 64
+
+      const key = ++flySeq.current
+      setFlyingItems((prev) => [...prev, { key, product, startX, startY, targetX, targetY }])
+
+      const t = window.setTimeout(() => {
+        setFlyingItems((prev) => prev.filter((item) => item.key !== key))
+        setBasketBumpCount((c) => c + 1)
+      }, 690)
+      flyTimers.current.push(t)
+    }
   }, [])
 
   const updateQuantity = useCallback((productId: string, quantity: number) => {
@@ -150,6 +207,9 @@ export function CartProvider({ children }: { children: ReactNode }) {
       hasAllPrices,
       isOpen,
       lastAddedId,
+      flyingItems,
+      basketBumpCount,
+      basketRef,
       openCart,
       closeCart,
       toggleCart,
@@ -158,7 +218,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeItem,
       clearCart,
     }
-  }, [entries, isOpen, lastAddedId, openCart, closeCart, toggleCart, addItem, updateQuantity, removeItem, clearCart])
+  }, [entries, isOpen, lastAddedId, flyingItems, basketBumpCount, openCart, closeCart, toggleCart, addItem, updateQuantity, removeItem, clearCart])
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>
 }

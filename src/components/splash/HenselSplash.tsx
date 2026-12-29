@@ -127,7 +127,7 @@ export default function HenselSplash({ onFinished }: HenselSplashProps) {
         <img
           className="km-splash__logo"
           src="/brand/logo-kedai-mama-lia.webp"
-          alt="Logo Kedai Mama Lia"
+          alt="Logo Kedai Mama Liya"
           draggable="false"
         />
         <p className="km-splash__welcome">

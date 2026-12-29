@@ -42,11 +42,20 @@ export function StorySection() {
 
 export function ContactSection() {
   const { t } = useLanguage()
-  const wa = whatsappHref('Halo Kedai Mama Lia, saya ingin memesan.')
+  const wa = whatsappHref('Halo Kedai Mama Liya, saya ingin memesan.')
   const waDisplay = siteConfig.whatsappDisplay
   return (
-    <section id="kontak" className="section-padding border-t border-brown/15 bg-ivory">
-      <div className="site-container">
+    <section id="kontak" className="section-padding relative overflow-hidden border-t border-brown/15 bg-ivory">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+        <img
+          src="/images/lokasi-bg.jpg"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover object-center"
+        />
+      </div>
+      <div className="site-container relative z-10">
         <header className="mb-8 flex flex-wrap items-end justify-between gap-6 sm:mb-10">
           <div>
             <p className="eyebrow">{t('contact.eyebrow')}</p>
@@ -59,7 +68,7 @@ export function ContactSection() {
 
         <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
           {/* Google Maps embed */}
-          <div className="relative min-h-[320px] overflow-hidden rounded-[1.6rem] border border-brown/15 bg-paper shadow-[0_30px_80px_-56px_rgb(36_28_24/55%)] lg:min-h-full">
+          <div className="relative min-h-[320px] overflow-hidden rounded-[1.6rem] border border-brown/20 bg-paper shadow-[0_30px_80px_-56px_rgb(36_28_24/55%)] lg:min-h-full">
             <iframe
               title={t('contact.mapTitle')}
               src={siteConfig.mapEmbed}
@@ -81,7 +90,7 @@ export function ContactSection() {
 
           {/* Contact cards */}
           <div className="grid gap-4">
-            <div className="rounded-[1.4rem] border border-brown/15 bg-paper p-6">
+            <div className="rounded-[1.4rem] border border-brown/20 bg-paper/90 p-6 shadow-sm backdrop-blur-[2px]">
               <div className="flex items-start gap-4">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-chili/10 text-chili">
                   <MapPin className="h-5 w-5" aria-hidden="true" />
@@ -95,7 +104,7 @@ export function ContactSection() {
               </div>
             </div>
 
-            <div className="rounded-[1.4rem] border border-brown/15 bg-paper p-6">
+            <div className="rounded-[1.4rem] border border-brown/20 bg-paper/90 p-6 shadow-sm backdrop-blur-[2px]">
               <div className="flex items-start gap-4">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#25D366]/15 text-[#128C3E]">
                   <MessageCircle className="h-5 w-5" aria-hidden="true" />
@@ -119,7 +128,7 @@ export function ContactSection() {
               </div>
             </div>
 
-            <div className="rounded-[1.4rem] border border-brown/15 bg-paper p-6">
+            <div className="rounded-[1.4rem] border border-brown/20 bg-paper/90 p-6 shadow-sm backdrop-blur-[2px]">
               <div className="flex items-start gap-4">
                 <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sand/45 text-brown">
                   <Clock className="h-5 w-5" aria-hidden="true" />
