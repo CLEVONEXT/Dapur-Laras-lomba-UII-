@@ -225,6 +225,198 @@
   }
 }
 
+/* ---------- Hero half-circle rotating platter (counter-clockwise) ---------- */
+
+.km-wheel-wrap {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  width: 100%;
+  margin-top: 2.5rem;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.km-wheel {
+  --wheel-size: clamp(460px, 92vw, 600px);
+  --wheel-radius: calc(var(--wheel-size) * 0.415);
+  --wheel-item: clamp(104px, 21vw, 138px);
+  position: relative;
+  flex-shrink: 0;
+  width: var(--wheel-size);
+  height: var(--wheel-size);
+  margin-right: calc(var(--wheel-size) * -0.48);
+  border-radius: 999px;
+  pointer-events: auto;
+}
+
+.km-wheel__disc {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 999px;
+  border: 1px solid rgb(201 202 172 / 34%);
+  background: #1d1511;
+  box-shadow:
+    0 34px 90px -36px rgb(20 15 12 / 60%),
+    inset 0 0 0 10px rgb(252 248 240 / 8%);
+  animation: km-wheel-ccw 48s linear infinite;
+  will-change: transform;
+}
+
+.km-wheel__disc img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transform: scale(1.06);
+}
+
+.km-wheel__scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 38% 50%, rgb(16 11 8 / 12%) 0%, rgb(16 11 8 / 46%) 100%);
+}
+
+.km-wheel__ring {
+  position: absolute;
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.km-wheel__ring--outer {
+  inset: 14px;
+  border: 1px dashed rgb(247 241 230 / 28%);
+}
+
+.km-wheel__ring--inner {
+  inset: 28%;
+  border: 1px solid rgb(247 241 230 / 18%);
+}
+
+.km-wheel__spinner {
+  position: absolute;
+  inset: 0;
+  animation: km-wheel-ccw 48s linear infinite;
+  will-change: transform;
+}
+
+.km-wheel:hover .km-wheel__spinner,
+.km-wheel:focus-within .km-wheel__spinner,
+.km-wheel:hover .km-wheel__disc,
+.km-wheel:focus-within .km-wheel__disc {
+  animation-play-state: paused;
+}
+
+.km-wheel.is-reduced .km-wheel__spinner,
+.km-wheel.is-reduced .km-wheel__upright,
+.km-wheel.is-reduced .km-wheel__disc {
+  animation: none;
+}
+
+.km-wheel__spoke {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(var(--angle)) translateX(var(--wheel-radius));
+}
+
+.km-wheel__item {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--wheel-item);
+  height: var(--wheel-item);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translate(-50%, -50%) rotate(calc(var(--angle) * -1));
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.km-wheel__item:hover {
+  transform: translate(-50%, -50%) rotate(calc(var(--angle) * -1)) scale(1.1);
+}
+
+.km-wheel__upright {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  animation: km-wheel-cw 48s linear infinite;
+  will-change: transform;
+}
+
+.km-wheel:hover .km-wheel__upright,
+.km-wheel:focus-within .km-wheel__upright {
+  animation-play-state: paused;
+}
+
+.km-wheel__frame {
+  position: relative;
+  display: block;
+  width: min(100cqw, calc(100cqh * var(--ar, 1)));
+  aspect-ratio: var(--ar, 1);
+  overflow: hidden;
+}
+
+.km-wheel__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@keyframes km-wheel-ccw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(-360deg);
+  }
+}
+
+@keyframes km-wheel-cw {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (min-width: 1024px) {
+  .km-wheel-wrap {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    align-items: center;
+    width: 64%;
+    margin-top: 0;
+    overflow: hidden;
+  }
+
+  .km-wheel {
+    --wheel-size: clamp(680px, 62vw, 940px);
+    --wheel-radius: calc(var(--wheel-size) * 0.41);
+    --wheel-item: clamp(148px, 13.5vw, 210px);
+    margin-right: calc(var(--wheel-size) * -0.43);
+  }
+}
+
+@media (min-width: 1440px) {
+  .km-wheel {
+    --wheel-size: clamp(820px, 64vw, 1020px);
+    --wheel-item: clamp(176px, 14vw, 224px);
+    margin-right: calc(var(--wheel-size) * -0.42);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

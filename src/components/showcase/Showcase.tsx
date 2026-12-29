@@ -1,23 +1,27 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import {
-  ArrowLeft,
-  ArrowRight,
   ArrowUpRight,
-  ChevronDown,
-  MoveHorizontal,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Coffee,
+  Eye,
+  LayoutGrid,
+  ShoppingBag,
   UtensilsCrossed,
 } from 'lucide-react'
-import { menuProducts, localizedProduct } from '../../data/kedaiMamaLia'
+import { menuProducts, localizedProduct, type MenuCategory } from '../../data/kedaiMamaLia'
+import { formatRupiah, useCart } from '../../context/CartContext'
 import { useLanguage } from '../../i18n/LanguageContext'
-import WoodBackdrop from './WoodBackdrop'
 import Cup3D from './Cup3D'
 import ProductDetail from './ProductDetail'
+import WoodBackdrop from './WoodBackdrop'
 import './showcase.css'
 
 const EASE = [0.22, 1, 0.36, 1] as const
-const AUTOPLAY_MS = 6500
-const SWIPE_THRESHOLD = 56
+const AUTOPLAY_MS = 7500
+const SWIPE_THRESHOLD = 52
 
 export interface ShowcaseProps {
   /** Pause autoplay while an overlay is open */
@@ -30,10 +34,12 @@ export interface ShowcaseProps {
 }
 
 type Direction = 1 | -1
+type CategoryFilter = 'semua' | MenuCategory
+type InfoTab = 'overview' | 'notes'
 
 /**
- * Maps the visible crop of a 1414×2000 transparent PNG into a full-bleed slot,
- * so every photo fills the same frame without its baked-in empty margins.
+ * Maps the visible crop of a 1414×2000 transparent PNG into a tight box,
+ * so every photo fills its frame cleanly with zero distortion or empty margins.
  */
 const cropStyle = (crop: { x: number; y: number; w: number; h: number }) => ({
   left: `${(-crop.x / crop.w) * 100}%`,
@@ -45,6 +51,45 @@ const cropStyle = (crop: { x: number; y: number; w: number; h: number }) => ({
 /** Pixel aspect ratio of the visible product box inside the 1414×2000 asset */
 const cropAspect = (crop: { w: number; h: number }) => (crop.w * 1414) / (crop.h * 2000)
 
+/** Split a dish name into a bold 2-line display title like the reference */
+function splitTitle(name: string): [string, string] {
+  const words = name.trim().split(/\s+/)
+  if (words.length <= 1) return [name, '']
+  if (words.length === 2) return [words[0], words[1]]
+  return [words.slice(0, 1).join(' '), words.slice(1).join(' ')]
+}
+
+/** Arc rotation variants mimicking the swinging plate transition in the video */
+const arcVariants = {
+  enter: ({ dir, reduced }: { dir: Direction; reduced: boolean }) =>
+    reduced
+      ? { opacity: 0 }
+      : {
+          opacity: 0,
+          x: dir * 90,
+          y: -70,
+          rotate: dir * 28,
+          scale: 0.86,
+        },
+  center: {
+    opacity: 1,
+    x: 0,
+    y: 0,
+    rotate: 0,
+    scale: 1,
+  },
+  exit: ({ dir, reduced }: { dir: Direction; reduced: boolean }) =>
+    reduced
+      ? { opacity: 0 }
+      : {
+          opacity: 0,
+          x: dir * -110,
+          y: -52,
+          rotate: dir * -32,
+          scale: 0.84,
+        },
+}
+
 export default function Showcase({
   paused = false,
   activeIndex,
@@ -52,28 +97,39 @@ export default function Showcase({
   detailOpen: detailOpenProp,
   onDetailOpenChange,
 }: ShowcaseProps) {
-  const reduced = useReducedMotion()
+  const reduced = Boolean(useReducedMotion())
   const { language, t } = useLanguage()
+  const { addItem, lastAddedId } = useCart()
   const [internalIndex, setInternalIndex] = useState(0)
   const index = activeIndex ?? internalIndex
   const [internalDetailOpen, setInternalDetailOpen] = useState(false)
   const detailOpen = detailOpenProp ?? internalDetailOpen
   const setDetailOpen = onDetailOpenChange ?? setInternalDetailOpen
+
   const [direction, setDirection] = useState<Direction>(1)
-  const [expanded, setExpanded] = useState(false)
+  const [filter, setFilter] = useState<CategoryFilter>('semua')
+  const [infoTab, setInfoTab] = useState<InfoTab>('overview')
   const [interacted, setInteracted] = useState(false)
   const [hovering, setHovering] = useState(false)
   const [inView, setInView] = useState(true)
-  const [dragOffset, setDragOffset] = useState(0)
-  const [dragging, setDragging] = useState(false)
   const [artMissing, setArtMissing] = useState(false)
 
   const sectionRef = useRef<HTMLElement>(null)
-  const stageRef = useRef<HTMLDivElement>(null)
+  const railRef = useRef<HTMLDivElement>(null)
   const dragState = useRef({ active: false, startX: 0, startY: 0, locked: null as null | 'x' | 'y' })
-  const product = menuProducts[index]
+
+  const visibleIndices = useMemo(() => {
+    if (filter === 'semua') return menuProducts.map((_, i) => i)
+    return menuProducts
+      .map((item, i) => (item.category === filter ? i : -1))
+      .filter((i) => i >= 0)
+  }, [filter])
+
+  const product = menuProducts[index] ?? menuProducts[0]
   const copy = localizedProduct(product, language)
   const isFood = product.category === 'makanan'
+  const [titleTop, titleBottom] = useMemo(() => splitTitle(product.name), [product.name])
+  const justAdded = lastAddedId === product.id
 
   const setIndex = useCallback(
     (next: number) => {
@@ -87,22 +143,39 @@ export default function Showcase({
     (next: number, dir?: Direction) => {
       const count = menuProducts.length
       const normalized = ((next % count) + count) % count
+      const prev = activeIndex ?? internalIndex
       setIndex(normalized)
-      setDirection(dir ?? (normalized > (activeIndex ?? internalIndex) ? 1 : -1))
-      setExpanded(false)
+      setDirection(dir ?? (normalized >= prev ? 1 : -1))
+      setArtMissing(false)
     },
     [setIndex, activeIndex, internalIndex],
   )
 
-  const step = useCallback(
+  const stepFiltered = useCallback(
     (delta: Direction) => {
-      goTo(index + delta, delta)
+      const pos = visibleIndices.indexOf(index)
+      const safePos = pos >= 0 ? pos : 0
+      const nextPos = (safePos + delta + visibleIndices.length) % visibleIndices.length
+      goTo(visibleIndices[nextPos], delta)
       setInteracted(true)
     },
-    [goTo, index],
+    [visibleIndices, index, goTo],
   )
 
-  // Keyboard navigation while the showcase is on screen
+  // Keep the active thumbnail gently scrolled into view inside the horizontal strip
+  useEffect(() => {
+    const rail = railRef.current
+    if (!rail) return
+    const activeBtn = rail.querySelector<HTMLButtonElement>(`[data-menu-idx="${index}"]`)
+    if (!activeBtn) return
+    const railRect = rail.getBoundingClientRect()
+    const btnRect = activeBtn.getBoundingClientRect()
+    if (btnRect.left < railRect.left + 8 || btnRect.right > railRect.right - 8) {
+      activeBtn.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', inline: 'center', block: 'nearest' })
+    }
+  }, [index, filter, reduced])
+
+  // Keyboard arrows while showcase is visible
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (detailOpen) return
@@ -111,17 +184,17 @@ export default function Showcase({
       if (!inView) return
       if (event.key === 'ArrowRight') {
         event.preventDefault()
-        step(1)
+        stepFiltered(1)
       } else if (event.key === 'ArrowLeft') {
         event.preventDefault()
-        step(-1)
+        stepFiltered(-1)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [step, detailOpen, inView])
+  }, [stepFiltered, detailOpen, inView])
 
-  // Pause autoplay when the showcase leaves the viewport
+  // Pause autoplay when offscreen
   useEffect(() => {
     const node = sectionRef.current
     if (!node) return
@@ -133,18 +206,19 @@ export default function Showcase({
     return () => observer.disconnect()
   }, [])
 
-  // Optional gentle autoplay: stops after any interaction, on hover, or when reduced motion is set
+  // Gentle autoplay before user interacts
   useEffect(() => {
     if (reduced || paused || detailOpen || hovering || interacted || !inView) return
     const timer = window.setTimeout(() => {
+      const pos = visibleIndices.indexOf(index)
+      const nextIdx = visibleIndices[(pos + 1) % visibleIndices.length]
       setDirection(1)
-      setIndex((index + 1) % menuProducts.length)
-      setExpanded(false)
+      setIndex(nextIdx)
     }, AUTOPLAY_MS)
     return () => window.clearTimeout(timer)
-  }, [index, reduced, paused, detailOpen, hovering, interacted, inView, setIndex])
+  }, [index, reduced, paused, detailOpen, hovering, interacted, inView, visibleIndices, setIndex])
 
-  // Lock body scroll while the detail modal is open
+  // Lock body scroll when detail modal is open
   useEffect(() => {
     if (!detailOpen) return
     const previous = document.body.style.overflow
@@ -159,27 +233,23 @@ export default function Showcase({
     }
   }, [detailOpen, setDetailOpen])
 
+  const onFilterChange = (next: CategoryFilter) => {
+    setFilter(next)
+    setInteracted(true)
+    if (next === 'semua') return
+    if (product.category !== next) {
+      const first = menuProducts.findIndex((item) => item.category === next)
+      if (first >= 0) goTo(first, 1)
+    }
+  }
+
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return
-    // Let buttons, links and the 3D cup handle their own gestures
     if ((event.target as HTMLElement).closest('button, a, canvas')) return
     dragState.current = { active: true, startX: event.clientX, startY: event.clientY, locked: null }
-    setDragging(true)
-    event.currentTarget.setPointerCapture(event.pointerId)
   }
 
   const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-    const stage = stageRef.current
-    if (stage) {
-      const rect = stage.getBoundingClientRect()
-      const px = (event.clientX - rect.left) / rect.width - 0.5
-      const py = (event.clientY - rect.top) / rect.height - 0.5
-      stage.style.setProperty('--tilt-x', `${(-py * 10).toFixed(2)}deg`)
-      stage.style.setProperty('--tilt-y', `${(px * 14).toFixed(2)}deg`)
-      stage.style.setProperty('--glow-x', `${(px * 60 + 50).toFixed(1)}%`)
-      stage.style.setProperty('--glow-y', `${(py * 60 + 50).toFixed(1)}%`)
-    }
-
     const drag = dragState.current
     if (!drag.active) return
     const dx = event.clientX - drag.startX
@@ -188,9 +258,6 @@ export default function Showcase({
       if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) drag.locked = 'x'
       else if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) drag.locked = 'y'
     }
-    if (drag.locked === 'x') {
-      setDragOffset(Math.max(-160, Math.min(160, dx)))
-    }
   }
 
   const finishDrag = (event: React.PointerEvent<HTMLDivElement>) => {
@@ -198,27 +265,29 @@ export default function Showcase({
     if (!drag.active) return
     const dx = event.clientX - drag.startX
     drag.active = false
-    setDragging(false)
-    setDragOffset(0)
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-      event.currentTarget.releasePointerCapture(event.pointerId)
-    }
     if (drag.locked === 'x' && Math.abs(dx) > SWIPE_THRESHOLD) {
-      step(dx < 0 ? 1 : -1)
+      stepFiltered(dx < 0 ? 1 : -1)
     }
   }
 
-  const resetTilt = () => {
-    const stage = stageRef.current
-    if (!stage) return
-    stage.style.setProperty('--tilt-x', '0deg')
-    stage.style.setProperty('--tilt-y', '0deg')
-  }
+  const rankLabel = `#${String(index + 1).padStart(2, '0')} · ${
+    copy.origin ?? (isFood ? t('showcase.makanan') : t('showcase.minuman'))
+  }`
 
-  const progress = useMemo(() => (index + 1) / menuProducts.length, [index])
+  const filterOptions: Array<{ id: CategoryFilter; label: string; icon: typeof LayoutGrid }> = [
+    { id: 'semua', label: language === 'id' ? 'Semua' : 'All', icon: LayoutGrid },
+    { id: 'makanan', label: t('showcase.makanan'), icon: UtensilsCrossed },
+    { id: 'minuman', label: t('showcase.minuman'), icon: Coffee },
+  ]
 
   return (
-    <section id="menu" ref={sectionRef} className="km-showcase section-padding">
+    <section
+      id="menu"
+      ref={sectionRef}
+      className="km-showcase section-padding"
+      onMouseEnter={() => setHovering(true)}
+      onMouseLeave={() => setHovering(false)}
+    >
       <div className="site-container">
         <header className="km-showcase__head">
           <div>
@@ -230,284 +299,320 @@ export default function Showcase({
           <p className="km-showcase__lede">{t('showcase.lede')}</p>
         </header>
 
+        {/* Main editorial stage with static wood backdrop */}
         <div
-          className={`km-showcase__card${dragging ? ' is-dragging' : ''}`}
-          onMouseEnter={() => setHovering(true)}
-          onMouseLeave={() => {
-            setHovering(false)
-            resetTilt()
-          }}
+          className="km-arc-board"
+          role="region"
+          aria-roledescription="carousel"
+          aria-label={t('showcase.carousel')}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={finishDrag}
+          onPointerCancel={finishDrag}
         >
-          {/* LEFT — immersive product visual */}
-          <div
-            ref={stageRef}
-            className="km-stage"
-            role="region"
-            aria-roledescription="carousel"
-            aria-label={t('showcase.carousel')}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={finishDrag}
-            onPointerCancel={finishDrag}
-            onPointerLeave={resetTilt}
-          >
-            {/* Wooden backdrop: outgoing wood fades out under the incoming one */}
-            <div className="km-stage__bg" style={{ zIndex: 0 }}>
-              <WoodBackdrop product={product} />
-            </div>
-            <AnimatePresence initial={false}>
-              <motion.div
-                key={`bg-${product.id}`}
-                className="km-stage__bg"
-                style={{ zIndex: 1 }}
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.7, ease: EASE }}
-              >
-                <WoodBackdrop product={product} />
-              </motion.div>
-            </AnimatePresence>
-
-            <div className="km-stage__vignette" aria-hidden="true" />
-            <div
-              className="km-stage__glow"
-              style={{ background: `radial-gradient(circle, ${product.accent}55, transparent 68%)` }}
-              aria-hidden="true"
-            />
-
-            <div className="km-stage__top">
-              <span className="km-pill">
-                <span className="km-pill__dot" style={{ background: product.accent }} />
-                {isFood ? t('showcase.makanan') : t('showcase.minuman')}
-              </span>
-              <span className="km-hint">
-                <MoveHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                {isFood ? t('showcase.hintFood') : t('showcase.hintDrink')}
-              </span>
-            </div>
-
-            <div className="km-stage__food-wrap">
-              <AnimatePresence
-                initial={false}
-                mode="wait"
-                custom={direction}
-                onExitComplete={() => setArtMissing(false)}
-              >
-                <motion.div
-                  key={product.id}
-                  className="km-stage__food"
-                  custom={direction}
-                  initial={{ opacity: 0, x: direction * 110, scale: 0.94 }}
-                  animate={{ opacity: 1, x: 0, scale: 1 }}
-                  exit={{ opacity: 0, x: direction * -110, scale: 0.96 }}
-                  transition={{ duration: 0.5, ease: EASE }}
-                >
-                  {isFood ? (
-                    !artMissing && (
-                      <div
-                        className="km-food-frame km-food-frame--dish"
-                        style={{ ['--ar' as string]: cropAspect(product.crop) }}
-                      >
-                        <div className="km-crop-slot" style={cropStyle(product.crop)}>
-                          <img
-                            src={product.image}
-                            alt={product.name}
-                            draggable="false"
-                            decoding="async"
-                            onError={() => setArtMissing(true)}
-                            className="km-food km-food--dish"
-                          />
-                        </div>
-                      </div>
-                    )
-                  ) : (
-                    <div
-                      className="km-food-frame km-food-frame--cup"
-                      style={{ ['--ar' as string]: cropAspect(product.crop) }}
-                    >
-                      <Cup3D
-                        src={product.image}
-                        label={product.name}
-                        className="km-food km-food--cup"
-                        crop={product.crop}
-                        onInteract={() => setInteracted(true)}
-                      />
-                    </div>
-                  )}
-                </motion.div>
-              </AnimatePresence>
-            </div>
-
-            <div className="km-stage__caption">
-              <span className="km-stage__eyebrow">{copy.origin ?? t('showcase.menuMinuman')}</span>
-              <h3 className="km-stage__name">{product.name}</h3>
-            </div>
-
-            <div className="km-stage__controls">
-              <button
-                type="button"
-                className="km-arrow"
-                aria-label={t('showcase.prev')}
-                onClick={() => step(-1)}
-              >
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                className="km-arrow"
-                aria-label={t('showcase.next')}
-                onClick={() => step(1)}
-              >
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <div className="km-progress" aria-hidden="true">
-              <div className="km-progress__track">
-                <motion.span
-                  className="km-progress__bar"
-                  animate={{ width: `${progress * 100}%` }}
-                  transition={{ duration: 0.55, ease: EASE }}
-                  style={{ background: product.accent }}
-                />
-              </div>
-            </div>
-
-            {dragOffset !== 0 && (
-              <div
-                className="km-stage__drag-ghost"
-                aria-hidden="true"
-                style={{
-                  transform: `translateX(${dragOffset * 0.35}px)`,
-                  opacity: Math.min(0.5, Math.abs(dragOffset) / 200),
-                }}
-              />
-            )}
+          {/* Static wooden backdrop: never changes when switching products */}
+          <div className="km-arc-wood" aria-hidden="true">
+            <WoodBackdrop product={{ woodBg: '/background_kayu_01.png', accent: '#7F2020' }} dim />
           </div>
 
-          {/* RIGHT — editorial information panel */}
-          <aside className="km-panel" aria-live="polite">
-            <div className="km-panel__inner">
-              <p className="km-panel__origin">
-                {copy.origin ? (
-                  <>
-                    <span className="km-panel__origin-label">{t('showcase.originLabel')}</span>
-                    {copy.origin}
-                  </>
-                ) : (
-                  t('showcase.menuMinuman')
-                )}
-              </p>
-
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.div
-                  key={product.id}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.4, ease: EASE }}
+          <div className="km-arc-grid">
+            {/* LEFT — Rotating dish / spinnable 3D cup */}
+            <div className="km-arc-visual">
+              <div className="km-arc-stage">
+                <AnimatePresence
+                  mode="wait"
+                  initial={false}
+                  custom={{ dir: direction, reduced }}
+                  onExitComplete={() => setArtMissing(false)}
                 >
-                  <h3 className="km-panel__name">{product.name}</h3>
-                  <p className="km-panel__subtitle">{copy.subtitle}</p>
-                  <p className="km-panel__desc">{copy.description}</p>
-                </motion.div>
-              </AnimatePresence>
+                  <motion.div
+                    key={product.id}
+                    className="km-arc-item"
+                    custom={{ dir: direction, reduced }}
+                    variants={arcVariants}
+                    initial="enter"
+                    animate="center"
+                    exit="exit"
+                    transition={{ duration: reduced ? 0.12 : 0.56, ease: EASE }}
+                  >
+                    {isFood ? (
+                      !artMissing && (
+                        <div
+                          className="km-arc-frame km-arc-frame--dish"
+                          style={{ ['--ar' as string]: cropAspect(product.crop) }}
+                        >
+                          <div className="km-crop-slot" style={cropStyle(product.crop)}>
+                            <img
+                              src={product.image}
+                              alt={product.name}
+                              draggable="false"
+                              decoding="async"
+                              onError={() => setArtMissing(true)}
+                              className="km-arc-img"
+                            />
+                          </div>
+                        </div>
+                      )
+                    ) : (
+                      <div
+                        className="km-arc-frame km-arc-frame--cup"
+                        style={{ ['--ar' as string]: cropAspect(product.crop) }}
+                      >
+                        <Cup3D
+                          src={product.image}
+                          label={product.name}
+                          className="km-arc-cup"
+                          crop={product.crop}
+                          onInteract={() => setInteracted(true)}
+                        />
+                      </div>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
 
-              <div className="km-panel__notes">
-                <span className="km-panel__label">{t('showcase.flavourLabel')}</span>
-                <div className="km-notes">
-                  {copy.flavourNotes.map((note) => (
-                    <span key={note} className="km-note">
-                      {note}
-                    </span>
-                  ))}
-                </div>
-                <div
-                  className="km-intensity"
-                  aria-label={`${t('showcase.intensity')} ${product.intensity}/5`}
-                >
-                  {Array.from({ length: 5 }).map((_, dot) => (
-                    <span
-                      key={dot}
-                      className={`km-intensity__dot${dot < product.intensity ? ' is-on' : ''}`}
-                      style={dot < product.intensity ? { background: product.accent } : undefined}
-                    />
-                  ))}
-                </div>
+            {/* CENTER — Big stacked title + inline action buttons */}
+            <div className="km-arc-center">
+              <div className="km-arc-copy">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.div
+                    key={`title-${product.id}`}
+                    initial={reduced ? false : { opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduced ? undefined : { opacity: 0, y: -14 }}
+                    transition={{ duration: reduced ? 0.1 : 0.36, ease: EASE }}
+                  >
+                    <p className="km-arc-rank">{rankLabel}</p>
+                    <h3 className="km-arc-title">
+                      <span className="km-arc-title__top">{titleTop}</span>
+                      {titleBottom && <span className="km-arc-title__bottom">{titleBottom}</span>}
+                    </h3>
+                    <p className="km-arc-subtitle">{copy.subtitle}</p>
+                    {typeof product.price === 'number' && (
+                      <p className="mt-2 font-mono text-base font-bold text-paper">
+                        {formatRupiah(product.price)}
+                      </p>
+                    )}
+                  </motion.div>
+                </AnimatePresence>
               </div>
 
-              <dl className="km-panel__facts">
-                <div>
-                  <dt>{t('showcase.categoryLabel')}</dt>
-                  <dd>
-                    <UtensilsCrossed className="h-3.5 w-3.5" aria-hidden="true" />
-                    {isFood ? t('showcase.makanan') : t('showcase.minuman')}
-                  </dd>
-                </div>
-                <div>
-                  <dt>{t('showcase.servingLabel')}</dt>
-                  <dd>{copy.serving}</dd>
-                </div>
-              </dl>
+              <div className="km-arc-actions">
+                <button
+                  type="button"
+                  onClick={() => setDetailOpen(true)}
+                  className="km-arc-action-btn"
+                >
+                  <span className="km-arc-action-icon">
+                    <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                  </span>
+                  <span>{t('picker.view')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => addItem(product.id)}
+                  aria-label={
+                    language === 'id'
+                      ? `Tambah ${product.name} ke keranjang`
+                      : `Add ${product.name} to cart`
+                  }
+                  className="km-arc-action-btn km-arc-action-btn--primary"
+                >
+                  <span className="km-arc-action-icon">
+                    {justAdded ? (
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </span>
+                  <span>
+                    {justAdded ? (language === 'id' ? 'Ditambah' : 'Added') : t('picker.add')}
+                  </span>
+                </button>
+              </div>
+            </div>
 
-              <button
-                type="button"
-                className={`km-expand${expanded ? ' is-open' : ''}`}
-                aria-expanded={expanded}
-                onClick={() => setExpanded((value) => !value)}
-              >
-                <span>{expanded ? t('showcase.collapse') : t('showcase.expand')}</span>
-                <ChevronDown className="h-4 w-4" aria-hidden="true" />
-              </button>
+            {/* RIGHT — Floating frosted Overview / Flavour card */}
+            <aside className="km-arc-card" aria-live="polite">
+              <div className="km-arc-tabs" role="tablist" aria-label={t('showcase.flavourLabel')}>
+                {(
+                  [
+                    { id: 'overview', label: language === 'id' ? 'Ringkasan' : 'Overview' },
+                    { id: 'notes', label: language === 'id' ? 'Rasa & Saji' : 'Notes' },
+                  ] as const
+                ).map((tab) => {
+                  const active = infoTab === tab.id
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setInfoTab(tab.id)}
+                      className={`km-arc-tab${active ? ' is-active' : ''}`}
+                    >
+                      {tab.label}
+                      {active && (
+                        <motion.span
+                          layoutId="km-arc-tab-line"
+                          transition={reduced ? { duration: 0 } : { duration: 0.26, ease: EASE }}
+                          className="km-arc-tab__line"
+                        />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
 
-              <AnimatePresence initial={false}>
-                {expanded && (
+              <AnimatePresence mode="wait" initial={false}>
+                {infoTab === 'overview' ? (
                   <motion.div
-                    initial={{ height: 0, opacity: 0 }}
-                    animate={{ height: 'auto', opacity: 1 }}
-                    exit={{ height: 0, opacity: 0 }}
-                    transition={{ duration: 0.34, ease: EASE }}
-                    className="km-expand__body"
+                    key={`overview-${product.id}`}
+                    initial={reduced ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduced ? undefined : { opacity: 0, y: -8 }}
+                    transition={{ duration: reduced ? 0.1 : 0.26, ease: EASE }}
+                    className="km-arc-card__body"
                   >
-                    <p>{copy.detail}</p>
+                    <motion.div
+                      className="km-arc-score"
+                      animate={{ backgroundColor: `${product.accent}33` }}
+                      transition={{ duration: reduced ? 0 : 0.45, ease: EASE }}
+                    >
+                      <span className="km-arc-score__num">
+                        {product.intensity}
+                        <small>/5</small>
+                      </span>
+                      <span className="km-arc-score__cap">{t('showcase.intensity')}</span>
+                    </motion.div>
+
+                    <div className="km-arc-card__meta">
+                      <h4>{copy.origin ?? (isFood ? t('showcase.makanan') : t('showcase.minuman'))}</h4>
+                      <p className="km-arc-card__cat">
+                        {isFood ? t('showcase.makanan') : t('showcase.minuman')}
+                      </p>
+                    </div>
+
+                    <p className="km-arc-card__desc">{copy.description}</p>
+
+                    <button
+                      type="button"
+                      onClick={() => setDetailOpen(true)}
+                      className="km-arc-card__cta"
+                    >
+                      <span>{t('showcase.expand')}</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key={`notes-${product.id}`}
+                    initial={reduced ? false : { opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduced ? undefined : { opacity: 0, y: -8 }}
+                    transition={{ duration: reduced ? 0.1 : 0.26, ease: EASE }}
+                    className="km-arc-card__body"
+                  >
+                    <span className="km-arc-card__label">{t('showcase.flavourLabel')}</span>
+                    <div className="km-arc-notes">
+                      {copy.flavourNotes.map((note) => (
+                        <span
+                          key={note}
+                          className="km-arc-note"
+                          style={{ borderColor: `${product.accent}66` }}
+                        >
+                          {note}
+                        </span>
+                      ))}
+                    </div>
+
+                    <span className="km-arc-card__label">{t('showcase.servingLabel')}</span>
+                    <p className="km-arc-card__serving">{copy.serving}</p>
+
+                    <p className="km-arc-card__desc">{copy.detail}</p>
                   </motion.div>
                 )}
               </AnimatePresence>
+            </aside>
+          </div>
 
-              <button type="button" className="km-cta" onClick={() => setDetailOpen(true)}>
-                <span>{copy.orderLabel}</span>
-                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+          {/* BOTTOM — Horizontal dish selector strip + category filter dock */}
+          <div className="km-arc-bottom">
+            <div className="km-arc-strip">
+              <button
+                type="button"
+                className="km-arc-nav"
+                aria-label={t('showcase.prev')}
+                onClick={() => stepFiltered(-1)}
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+              </button>
+
+              <div ref={railRef} className="km-arc-rail no-scrollbar" role="list" aria-label={t('showcase.rail')}>
+                {visibleIndices.map((itemIndex) => {
+                  const item = menuProducts[itemIndex]
+                  const isActive = itemIndex === index
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="listitem"
+                      data-menu-idx={itemIndex}
+                      aria-current={isActive ? 'true' : undefined}
+                      onClick={() => {
+                        goTo(itemIndex)
+                        setInteracted(true)
+                      }}
+                      className={`km-arc-thumb${isActive ? ' is-active' : ''}`}
+                    >
+                      <span className="km-arc-thumb__circle">
+                        <span
+                          className="km-arc-thumb__frame"
+                          style={{ ['--ar' as string]: cropAspect(item.crop) }}
+                        >
+                          <span className="km-crop-slot" style={cropStyle(item.crop)}>
+                            <img src={item.image} alt="" loading="lazy" decoding="async" draggable="false" />
+                          </span>
+                        </span>
+                      </span>
+                      <span className="km-arc-thumb__name">{item.name}</span>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <button
+                type="button"
+                className="km-arc-nav"
+                aria-label={t('showcase.next')}
+                onClick={() => stepFiltered(1)}
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden="true" />
               </button>
             </div>
-          </aside>
-        </div>
 
-        {/* Thumbnail rail */}
-        <nav className="km-rail" aria-label={t('showcase.rail')}>
-          {menuProducts.map((item, itemIndex) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`km-rail__item${itemIndex === index ? ' is-active' : ''}`}
-              aria-current={itemIndex === index}
-              aria-label={item.name}
-              onClick={() => {
-                goTo(itemIndex)
-                setInteracted(true)
-              }}
-            >
-              <span className="km-rail__thumb">
-                <img src={item.image} alt="" loading="lazy" decoding="async" draggable="false" />
-              </span>
-              <span className="km-rail__name">{item.name}</span>
-              <span
-                className="km-rail__line"
-                style={itemIndex === index ? { background: item.accent } : undefined}
-              />
-            </button>
-          ))}
-        </nav>
+            {/* Clean category icon dock matching the video */}
+            <div className="km-arc-dock" role="group" aria-label={t('showcase.categoryLabel')}>
+              {filterOptions.map((opt) => {
+                const Icon = opt.icon
+                const active = filter === opt.id
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => onFilterChange(opt.id)}
+                    className={`km-arc-dock__btn${active ? ' is-active' : ''}`}
+                  >
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                    <span>{opt.label}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        </div>
       </div>
 
       <ProductDetail

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Menu, Search, X } from 'lucide-react'
+import { Menu, Search, ShoppingBag, X } from 'lucide-react'
 import { menuProducts, localizedProduct } from '../../data/kedaiMamaLia'
 import { useLanguage } from '../../i18n/LanguageContext'
+import { useCart } from '../../context/CartContext'
 
 const LINKS = [
   { id: 'beranda', href: '#beranda', key: 'nav.home' },
@@ -25,6 +26,7 @@ interface SiteNavbarProps {
 
 export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNavbarProps) {
   const { language, setLanguage, t } = useLanguage()
+  const { totalCount, openCart } = useCart()
   const reduced = useReducedMotion()
   const [compact, setCompact] = useState(false)
   const [scrolled, setScrolled] = useState(false)
@@ -358,6 +360,20 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
               ))}
             </div>
 
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label={language === 'id' ? `Buka keranjang (${totalCount} item)` : `Open cart (${totalCount} items)`}
+              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-brown/16 bg-paper/70 text-charcoal hover:border-chili hover:bg-paper hover:text-chili"
+            >
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              {totalCount > 0 && (
+                <span className="absolute -right-1 -top-1 grid min-w-[1.2rem] h-[1.2rem] place-items-center rounded-full bg-chili px-1 font-mono text-[0.6rem] font-bold leading-none text-paper shadow-sm">
+                  {totalCount > 99 ? '99+' : totalCount}
+                </span>
+              )}
+            </button>
+
             <a
               href="#menu"
               onClick={(e) => go(e, '#menu')}
@@ -398,6 +414,19 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
                 </button>
               ))}
             </div>
+            <button
+              type="button"
+              onClick={openCart}
+              aria-label={language === 'id' ? `Buka keranjang (${totalCount} item)` : `Open cart (${totalCount} items)`}
+              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full border border-brown/16 bg-paper/70 text-charcoal"
+            >
+              <ShoppingBag className="h-4 w-4" aria-hidden="true" />
+              {totalCount > 0 && (
+                <span className="absolute -right-1 -top-1 grid min-w-[1.15rem] h-[1.15rem] place-items-center rounded-full bg-chili px-1 font-mono text-[0.56rem] font-bold leading-none text-paper shadow-sm">
+                  {totalCount > 99 ? '99+' : totalCount}
+                </span>
+              )}
+            </button>
             <button
               type="button"
               className="grid h-10 w-10 place-items-center rounded-full border border-brown/16 text-charcoal"

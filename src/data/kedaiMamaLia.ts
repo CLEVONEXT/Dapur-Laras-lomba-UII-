@@ -19,6 +19,8 @@ export interface MenuProduct {
   serving: string
   /** Ordering copy: what to order at the stall */
   orderLabel: string
+  /** Optional unit price in IDR (set null/undefined until confirmed by owner) */
+  price?: number | null
   image: string
   /**
    * Visible bounding box of the transparent food PNG as fractions of the
@@ -58,6 +60,7 @@ export const menuProducts: MenuProduct[] = [
     intensity: 2,
     serving: 'Sayuran rebus, lontong, dan saus kacang',
     orderLabel: 'Pesan Gado-Gado',
+    price: 12000,
     image: `${ASSET}/gado-gado.png`,
     crop: { x: 0.1361, y: 0.2635, w: 0.7235, h: 0.516 },
     woodBg: '/background_kayu_01.png',
@@ -86,6 +89,7 @@ export const menuProducts: MenuProduct[] = [
     intensity: 3,
     serving: 'Rujak sayur, cingur, dan bumbu petis',
     orderLabel: 'Pesan Rujak Cingur',
+    price: 12000,
     image: `${ASSET}/rujak-cingur.png`,
     crop: { x: 0.0569, y: 0.345, w: 0.8904, h: 0.415 },
     woodBg: '/background_kayu_02.png',
@@ -114,6 +118,7 @@ export const menuProducts: MenuProduct[] = [
     intensity: 3,
     serving: 'Tahu, telur, lontong, dan bumbu petis',
     orderLabel: 'Pesan Tahu Tek',
+    price: 12000,
     image: `${ASSET}/tahu-tek.png`,
     crop: { x: 0.0569, y: 0.345, w: 0.8904, h: 0.415 },
     woodBg: '/background_kayu_03.png',
@@ -142,6 +147,7 @@ export const menuProducts: MenuProduct[] = [
     intensity: 2,
     serving: 'Mi dengan saus cocolan',
     orderLabel: 'Pesan Marmie',
+    price: 10000,
     image: `${ASSET}/marmie.png`,
     crop: { x: 0.1291, y: 0.216, w: 0.7546, h: 0.52 },
     woodBg: '/background_kayu_04.png',
@@ -170,6 +176,7 @@ export const menuProducts: MenuProduct[] = [
     intensity: 2,
     serving: 'Hidangan pesisir Jawa Timur',
     orderLabel: 'Pesan Marsus',
+    price: 10000,
     image: `${ASSET}/marsus.png`,
     crop: { x: 0.069, y: 0.2815, w: 0.8338, h: 0.5195 },
     woodBg: '/background_kayu_05.png',
@@ -198,6 +205,7 @@ export const menuProducts: MenuProduct[] = [
     intensity: 3,
     serving: 'Dingin, dengan cincau hitam dan es',
     orderLabel: 'Pesan Es Cappuccino Cincau',
+    price: 5000,
     image: `${ASSET}/es-cappuccino-cincau.png`,
     crop: { x: 0.3419, y: 0.285, w: 0.3833, h: 0.434 },
     woodBg: '/background_kayu_06.png',
@@ -226,6 +234,7 @@ export const menuProducts: MenuProduct[] = [
     intensity: 2,
     serving: 'Dingin, dengan susu dan es',
     orderLabel: 'Pesan Es Cincau Susu',
+    price: 5000,
     image: `${ASSET}/es-cincau-susu.png`,
     crop: { x: 0.3313, y: 0.365, w: 0.3154, h: 0.3665 },
     woodBg: '/background_kayu_07.png',
@@ -254,6 +263,7 @@ export const menuProducts: MenuProduct[] = [
     intensity: 1,
     serving: 'Dingin, dengan cincau hitam',
     orderLabel: 'Pesan Es Cincau',
+    price: 4000,
     image: `${ASSET}/es-cincau.png`,
     crop: { x: 0.2868, y: 0.2875, w: 0.4384, h: 0.4935 },
     woodBg: '/background_kayu_08.png',
@@ -282,6 +292,7 @@ export const menuProducts: MenuProduct[] = [
     intensity: 2,
     serving: 'Dingin, dengan perasan jeruk',
     orderLabel: 'Pesan Es Jeruk',
+    price: 5000,
     image: `${ASSET}/es-jeruk.png`,
     crop: { x: 0.3278, y: 0.325, w: 0.3479, h: 0.393 },
     woodBg: '/background_kayu_09.png',
@@ -310,6 +321,7 @@ export const menuProducts: MenuProduct[] = [
     intensity: 1,
     serving: 'Dingin, dengan es',
     orderLabel: 'Pesan Es Teh',
+    price: 3000,
     image: `${ASSET}/es-teh.png`,
     crop: { x: 0.2663, y: 0.2255, w: 0.4957, h: 0.6055 },
     woodBg: '/background_kayu_10.png',

@@ -1,5 +1,6 @@
-import { ArrowUpRight, Rotate3d } from 'lucide-react'
+import { ArrowUpRight, Check, ShoppingBag } from 'lucide-react'
 import { menuProducts, localizedProduct, type MenuProduct } from '../../data/kedaiMamaLia'
+import { formatRupiah, useCart } from '../../context/CartContext'
 import { useLanguage } from '../../i18n/LanguageContext'
 import Cup3D from '../showcase/Cup3D'
 
@@ -27,12 +28,14 @@ const cropStyle = (crop: MenuProduct['crop']) => ({
  */
 export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
   const { language, t } = useLanguage()
+  const { addItem, lastAddedId, totalCount, openCart } = useCart()
   const foods = menuProducts.filter((product) => product.category === 'makanan')
   const drinks = menuProducts.filter((product) => product.category === 'minuman')
 
   const renderCard = (product: MenuProduct) => {
     const copy = localizedProduct(product, language)
     const isDrink = product.category === 'minuman'
+    const justAdded = lastAddedId === product.id
     return (
       <article
         key={product.id}
@@ -70,12 +73,6 @@ export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
               )}
             </div>
           </div>
-          {isDrink && (
-            <span className="km-pick__hint">
-              <Rotate3d className="h-3 w-3" aria-hidden="true" />
-              {t('picker.drag')}
-            </span>
-          )}
         </div>
 
         <div className="flex flex-1 flex-col gap-1 p-3 sm:p-4">
@@ -86,25 +83,65 @@ export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
             {product.name}
           </h4>
           <p className="text-[0.74rem] leading-5 text-brown/85 sm:text-[0.78rem] sm:leading-6">{copy.subtitle}</p>
-          <button
-            type="button"
-            onClick={() => onOpenDetail(product.id)}
-            className="mt-auto inline-flex items-center gap-1.5 self-start pt-3 text-[0.74rem] font-bold text-chili hover:text-chili-dark"
-          >
-            {t('picker.view')}
-            <ArrowUpRight
-              className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-              aria-hidden="true"
-            />
-          </button>
+          {typeof product.price === 'number' && (
+            <p className="mt-1 font-mono text-[0.82rem] font-bold text-charcoal sm:text-[0.88rem]">
+              {formatRupiah(product.price)}
+            </p>
+          )}
+          <div className="mt-auto flex items-center justify-between gap-2 pt-3">
+            <button
+              type="button"
+              onClick={() => onOpenDetail(product.id)}
+              className="inline-flex items-center gap-1 text-[0.72rem] font-bold text-brown hover:text-chili"
+            >
+              {t('picker.view')}
+              <ArrowUpRight
+                className="h-3.5 w-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                aria-hidden="true"
+              />
+            </button>
+            <button
+              type="button"
+              onClick={() => addItem(product.id)}
+              aria-label={
+                language === 'id'
+                  ? `Tambah ${product.name} ke keranjang`
+                  : `Add ${product.name} to cart`
+              }
+              className={`inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[0.68rem] font-bold transition-colors ${
+                justAdded
+                  ? 'bg-sage text-paper'
+                  : 'bg-chili text-paper hover:bg-chili-dark'
+              }`}
+            >
+              {justAdded ? (
+                <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              ) : (
+                <ShoppingBag className="h-3.5 w-3.5" aria-hidden="true" />
+              )}
+              <span>{justAdded ? (language === 'id' ? 'Ditambah' : 'Added') : t('picker.add')}</span>
+            </button>
+          </div>
         </div>
       </article>
     )
   }
 
   return (
-    <section id="pesanan" className="section-padding border-t border-brown/15 bg-ivory">
-      <div className="site-container">
+    <section
+      id="pesanan"
+      className="section-padding relative overflow-hidden border-t border-brown/15 bg-ivory"
+    >
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+        <img
+          src="/images/pesanan-bg.jpg"
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-fill"
+        />
+      </div>
+      <div className="site-container relative z-10">
         <header className="km-picker__head mb-8 sm:mb-10">
           <div>
             <p className="eyebrow">{t('picker.eyebrow')}</p>
@@ -112,7 +149,22 @@ export default function OrderPicker({ onOpenDetail }: OrderPickerProps) {
               {t('picker.titleLead')} <em className="italic text-chili">{t('picker.titleAccent')}</em>
             </h2>
           </div>
-          <p className="km-picker__lede">{t('picker.lede')}</p>
+          <div className="flex flex-col items-start gap-4 sm:items-end">
+            <p className="km-picker__lede">{t('picker.lede')}</p>
+            <button
+              type="button"
+              onClick={openCart}
+              className="inline-flex items-center gap-2 rounded-full border border-brown/18 bg-paper px-4 py-2 text-[0.78rem] font-bold text-charcoal shadow-sm hover:border-chili hover:text-chili"
+            >
+              <ShoppingBag className="h-4 w-4 text-chili" aria-hidden="true" />
+              <span>{language === 'id' ? 'Keranjang' : 'Cart'}</span>
+              {totalCount > 0 && (
+                <span className="grid min-w-[1.25rem] h-[1.25rem] place-items-center rounded-full bg-chili px-1 font-mono text-[0.62rem] font-bold text-paper">
+                  {totalCount > 99 ? '99+' : totalCount}
+                </span>
+              )}
+            </button>
+          </div>
         </header>
 
         <div className="km-picker__group">
