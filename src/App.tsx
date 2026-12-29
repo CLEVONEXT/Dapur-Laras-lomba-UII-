@@ -1,192 +1,59 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { MotionConfig } from 'motion/react'
-import { type SambalProduct } from './data/sambal'
-import { LanguageProvider } from './i18n/LanguageContext'
-import { SearchOverlay } from './components/ui/SearchOverlay'
-import { Navbar } from './components/layout/Navbar'
+import SiteNavbar from './components/layout/SiteNavbar'
+import SiteFooter from './components/layout/SiteFooter'
 import { MobileBottomBar } from './components/layout/MobileBottomBar'
-import { Footer } from './components/layout/Footer'
-import { HeroSection } from './components/sections/HeroSection'
-import { ProductCollection } from './components/sections/ProductCollection'
-import Showcase from './components/sections/Showcase'
-import { StorySection } from './components/sections/StorySection'
-import { WhySection } from './components/sections/WhySection'
-import { ServingSection } from './components/sections/ServingSection'
-import { PackagingSection } from './components/sections/PackagingSection'
-import { MapSection } from './components/sections/MapSection'
-import { ContactSection } from './components/sections/ContactSection'
-import { SambalDetail } from './components/product/SambalDetail'
-import { CartDrawer, type CartItem } from './components/ui/CartDrawer'
-import SplashScreen from './components/splash/SplashScreen'
+import HenselSplash from './components/splash/HenselSplash'
+import Hero from './components/sections/Hero'
+import OrderPicker from './components/sections/OrderPicker'
+import Showcase from './components/showcase/Showcase'
+import { ContactSection, StorySection } from './components/sections/StoryAndContact'
+import { LanguageProvider } from './i18n/LanguageContext'
+import { productIndexById } from './data/kedaiMamaLia'
 
-const SECTION_IDS = [
-  'beranda',
-  'koleksi',
-  'pengalaman',
-  'cerita',
-  'keunggulan',
-  'pengiriman',
-  'lokasi',
-  'kontak',
-]
-
-function Website() {
-  const [activeSection, setActiveSection] = useState('beranda')
-  const [selectedSambal, setSelectedSambal] = useState<SambalProduct | null>(null)
-  const [searchOpen, setSearchOpen] = useState(false)
-  const [cartOpen, setCartOpen] = useState(false)
-  const [splashOpen, setSplashOpen] = useState(() => {
-    try {
-      return !sessionStorage.getItem('dapurLarasIntroSeen')
-    } catch {
-      return true
-    }
-  })
-  const [cartItems, setCartItems] = useState<CartItem[]>([])
-
-  const closeSambalDetail = useCallback(() => setSelectedSambal(null), [])
-
-  const addToCart = (sambal: SambalProduct, quantity = 1, openDrawer = false) => {
-    setCartItems((current) => {
-      const existing = current.find((item) => item.sambal.id === sambal.id)
-      if (existing) {
-        return current.map((item) =>
-          item.sambal.id === sambal.id
-            ? { ...item, quantity: item.quantity + quantity }
-            : item,
-        )
-      }
-      return [...current, { sambal, quantity }]
-    })
-    if (openDrawer) setCartOpen(true)
-  }
-
-  const changeCartQuantity = (id: string, quantity: number) => {
-    if (quantity <= 0) {
-      setCartItems((current) => current.filter((item) => item.sambal.id !== id))
-      return
-    }
-    setCartItems((current) =>
-      current.map((item) => (item.sambal.id === id ? { ...item, quantity } : item)),
-    )
-  }
-
-  const cartCount = cartItems.reduce((total, item) => total + item.quantity, 0)
-
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-        event.preventDefault()
-        setSearchOpen((previous) => !previous)
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [])
-
-  useEffect(() => {
-    const observers: IntersectionObserver[] = []
-    const visibilityMap = new Map<string, number>()
-
-    SECTION_IDS.forEach((id) => {
-      const element = document.getElementById(id)
-      if (!element) return
-
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            visibilityMap.set(id, entry.isIntersecting ? entry.intersectionRatio : 0)
-          })
-          let bestId = activeSection
-          let bestRatio = 0
-          visibilityMap.forEach((ratio, sectionId) => {
-            if (ratio > bestRatio) {
-              bestRatio = ratio
-              bestId = sectionId
-            }
-          })
-          if (bestRatio > 0) setActiveSection(bestId)
-        },
-        {
-          rootMargin: '-18% 0px -48% 0px',
-          threshold: [0, 0.12, 0.3, 0.6],
-        },
-      )
-      observer.observe(element)
-      observers.push(observer)
-    })
-
-    return () => observers.forEach((observer) => observer.disconnect())
-  }, [])
-
-  return (
-    <MotionConfig reducedMotion="user">
-      <SplashScreen onFinished={() => setSplashOpen(false)} />
-      <div className="flex min-h-screen flex-col bg-ivory text-charcoal">
-        <Navbar
-          activeSection={activeSection}
-          onOpenSearch={() => setSearchOpen(true)}
-          cartCount={cartCount}
-          onOpenCart={() => setCartOpen(true)}
-        />
-
-        <main className="flex-1">
-          <HeroSection />
-          <ProductCollection
-            onDetail={setSelectedSambal}
-            onAddToCart={(product) => addToCart(product, 1, true)}
-            onOrder={() => undefined}
-          />
-          <Showcase
-            onDetail={setSelectedSambal}
-            onAddToCart={(product) => addToCart(product, 1, true)}
-            paused={searchOpen || cartOpen || Boolean(selectedSambal) || splashOpen}
-          />
-          <StorySection />
-          <WhySection />
-          <ServingSection />
-          <PackagingSection />
-          <MapSection />
-          <ContactSection />
-        </main>
-
-        <Footer />
-        <MobileBottomBar activeSection={activeSection} />
-
-        <SearchOverlay
-          isOpen={searchOpen}
-          onClose={() => setSearchOpen(false)}
-          onSelectSambal={setSelectedSambal}
-        />
-
-        <SambalDetail
-          sambal={selectedSambal}
-          onClose={closeSambalDetail}
-          onAddToCart={(sambal, quantity) => {
-            addToCart(sambal, quantity)
-            setSelectedSambal(null)
-            setCartOpen(true)
-          }}
-        />
-
-        <CartDrawer
-          isOpen={cartOpen}
-          items={cartItems}
-          onClose={() => setCartOpen(false)}
-          onQuantityChange={changeCartQuantity}
-          onRemove={(id) =>
-            setCartItems((current) => current.filter((item) => item.sambal.id !== id))
-          }
-        />
-      </div>
-    </MotionConfig>
-  )
-}
+type NavSection = 'beranda' | 'menu' | 'cerita' | 'kontak'
 
 export default function App() {
+  const [activeProduct, setActiveProduct] = useState(0)
+  const [detailOpen, setDetailOpen] = useState(false)
+
+  const navigateToProduct = useCallback((productId: string, section?: NavSection | 'story' | 'contact') => {
+    if (section === 'story') section = 'cerita'
+    if (section === 'contact') section = 'kontak'
+    if (!productId || !section) return
+    const index = productIndexById.get(productId)
+    if (typeof index === 'number') setActiveProduct(index)
+  }, [])
+
+  const openDetail = useCallback((productId: string) => {
+    const index = productIndexById.get(productId)
+    if (typeof index !== 'number') return
+    setActiveProduct(index)
+    setDetailOpen(true)
+  }, [])
+
   return (
     <LanguageProvider>
-      <Website />
+      <MotionConfig reducedMotion="user">
+        <div className="min-h-screen bg-ivory text-charcoal">
+          <HenselSplash />
+          <SiteNavbar onNavigateToProduct={navigateToProduct} onOpenDetail={openDetail} />
+          <main>
+            <Hero />
+            <Showcase
+              activeIndex={activeProduct}
+              onActiveIndexChange={setActiveProduct}
+              detailOpen={detailOpen}
+              onDetailOpenChange={setDetailOpen}
+            />
+            <OrderPicker onOpenDetail={openDetail} />
+            <StorySection />
+            <ContactSection />
+          </main>
+          <SiteFooter />
+          <MobileBottomBar onNavigate={(section) => navigateToProduct('', section)} />
+        </div>
+      </MotionConfig>
     </LanguageProvider>
   )
 }

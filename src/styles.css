@@ -1,6 +1,7 @@
 @import "tailwindcss";
 
 @theme {
+  /** Light mode, matching the Dapur Laras reference: ivory surfaces, glass capsule nav */
   --color-ivory: #f7f1e6;
   --color-paper: #fcf8f0;
   --color-sand: #ede2d2;
@@ -8,21 +9,23 @@
   --color-chili-dark: #641617;
   --color-terracotta: #bc5a37;
   --color-charcoal: #241c18;
+  --color-cocoa: #2b1f19;
+  --color-espresso: #140f0c;
   --color-brown: #6a4b3a;
   --color-gold: #c49a56;
 
-  --font-display: "Instrument Serif", Georgia, serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
   --font-sans: "Manrope", system-ui, -apple-system, sans-serif;
   --font-mono: "DM Mono", ui-monospace, monospace;
 
-  --shadow-soft: 0 28px 80px -42px rgb(36 28 24 / 38%);
-  --shadow-lift: 0 18px 50px -28px rgb(36 28 24 / 45%);
+  --shadow-soft: 0 28px 80px -42px rgb(20 15 12 / 48%);
+  --shadow-lift: 0 18px 50px -28px rgb(20 15 12 / 52%);
 }
 
 @layer base {
   :root {
-    --content-width: 1320px;
-    --header-offset: 7.25rem;
+    --content-width: 1360px;
+    --header-offset: 5.5rem;
   }
 
   html {
@@ -35,14 +38,11 @@
   body {
     margin: 0;
     overflow-x: clip;
-    background:
-      radial-gradient(circle at 8% 2%, rgb(188 90 55 / 8%), transparent 28rem),
-      var(--color-ivory);
+    background: var(--color-ivory);
     color: var(--color-charcoal);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "ss01" on;
   }
 
   body[data-locked="true"] {
@@ -55,7 +55,7 @@
   h4,
   .font-display {
     font-family: var(--font-display);
-    font-weight: 400;
+    font-weight: 600;
     text-wrap: balance;
   }
 
@@ -94,46 +94,7 @@
   }
 }
 
-.site-container {
-  width: min(100% - 2.5rem, var(--content-width));
-  margin-inline: auto;
-}
-
-.section-padding {
-  padding-block: clamp(5rem, 9vw, 9rem);
-}
-
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.75rem;
-  color: var(--color-chili);
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  font-weight: 500;
-  letter-spacing: 0.17em;
-  line-height: 1.4;
-  text-transform: uppercase;
-}
-
-.eyebrow::before {
-  width: 1.75rem;
-  height: 1px;
-  background: currentColor;
-  content: "";
-}
-
-.editorial-title {
-  font-family: var(--font-display);
-  font-size: clamp(3rem, 7vw, 6.7rem);
-  letter-spacing: -0.045em;
-  line-height: 0.93;
-}
-
-.editorial-title em {
-  color: var(--color-chili);
-  font-style: italic;
-}
+/* ---------- glassmorphism capsule nav (from the reference layout) ---------- */
 
 .glass-nav {
   background:
@@ -150,25 +111,50 @@
 }
 
 .glass-nav--top {
-  top: 0.85rem;
-  border-radius: 1.5rem;
+  border-radius: 1.6rem;
 }
 
 .glass-nav--compact {
-  top: 0.7rem;
+  border-radius: 999px;
+}
+
+.glass-nav--compact {
   border-radius: 1.15rem;
 }
 
-.glass-dark {
-  background:
-    linear-gradient(145deg, rgb(255 255 255 / 11%), rgb(255 255 255 / 4%)),
-    rgb(36 28 24 / 55%);
-  border: 1px solid rgb(255 255 255 / 15%);
-  box-shadow:
-    0 24px 62px -30px rgb(0 0 0 / 65%),
-    inset 0 1px 0 rgb(255 255 255 / 16%);
-  backdrop-filter: blur(18px) saturate(130%);
-  -webkit-backdrop-filter: blur(18px) saturate(130%);
+.site-container {
+  width: min(100% - 2rem, var(--content-width));
+  margin-inline: auto;
+}
+
+@media (min-width: 768px) {
+  .site-container {
+    width: min(100% - 4rem, var(--content-width));
+  }
+}
+
+.section-padding {
+  padding-block: clamp(4.5rem, 8vw, 8rem);
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-chili);
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+.eyebrow::before {
+  width: 1.75rem;
+  height: 1px;
+  background: currentColor;
+  content: "";
 }
 
 .brand-button {
@@ -212,15 +198,6 @@
   background: rgb(252 248 240 / 65%);
 }
 
-.jar-image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-  filter: drop-shadow(0 28px 22px rgb(35 22 16 / 28%));
-}
-
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
@@ -230,78 +207,24 @@
   scrollbar-width: none;
 }
 
-.soft-rule {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgb(106 75 58 / 30%), transparent);
-}
-
-.noise-surface::after {
+/* Fine paper grain used over the dark surfaces */
+.grain::after {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   pointer-events: none;
-  opacity: 0.16;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
-  mix-blend-mode: multiply;
-}
-
-.organic-blob {
-  border-radius: 48% 52% 61% 39% / 42% 37% 63% 58%;
-}
-
-.chili-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-}
-
-.chili-count svg {
-  width: 0.9rem;
-  height: 0.9rem;
-}
-
-.chili-count .is-on {
-  color: var(--color-chili);
-  fill: currentColor;
-}
-
-.chili-count .is-off {
-  color: currentColor;
-  opacity: 0.2;
-}
-
-.product-art {
-  position: relative;
-  overflow: hidden;
-  isolation: isolate;
-  background: transparent;
-}
-
-.product-art > img {
-  position: relative;
-  z-index: 2;
-}
-
-/* Jar-only presentation: no tile, no ring, no decorative arc behind the cutout jar. */
-.jar-stage {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: transparent;
+  opacity: 0.09;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.5'/%3E%3C/svg%3E");
+  content: "";
 }
 
 @media (max-width: 767px) {
   :root {
-    --header-offset: 6.25rem;
-  }
-
-  .site-container {
-    width: min(100% - 1.5rem, var(--content-width));
+    --header-offset: 4.9rem;
   }
 
   body {
-    padding-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
   }
 }
 
