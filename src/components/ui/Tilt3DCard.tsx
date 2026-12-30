@@ -4,6 +4,8 @@ import { motion, useMotionValue, useReducedMotion, useSpring } from 'motion/reac
 interface Tilt3DCardProps {
   children: ReactNode
   className?: string
+  /** Optional class on the outer perspective wrapper (for CSS Grid placement) */
+  wrapperClassName?: string
   /** Semantic HTML tag */
   as?: 'div' | 'article' | 'aside'
   /** Max tilt angle in degrees (default 9) */
@@ -27,6 +29,7 @@ const SPRING_CONFIG = { stiffness: 260, damping: 22, mass: 0.55 }
 export function Tilt3DCard({
   children,
   className = '',
+  wrapperClassName = '',
   as = 'div',
   maxTilt = 9,
   lift = -5,
@@ -71,7 +74,7 @@ export function Tilt3DCard({
     as === 'article' ? motion.article : as === 'aside' ? motion.aside : motion.div
 
   return (
-    <div style={{ perspective: '950px' }} className="h-full w-full">
+    <div style={{ perspective: '950px' }} className={`h-full w-full ${wrapperClassName}`.trim()}>
       <MotionTag
         aria-live={ariaLive}
         onPointerMove={handlePointerMove}

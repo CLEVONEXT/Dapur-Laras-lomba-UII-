@@ -81,7 +81,7 @@ export function MobileBottomBar({ onNavigate }: MobileBottomBarProps) {
                     document.getElementById(item.id)?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' })
                   }}
                   aria-current={isActive ? 'true' : undefined}
-                  className={`relative flex w-full flex-col items-center justify-center rounded-xl px-1 py-1.5 ${isActive ? 'text-chili' : 'text-charcoal/65'
+                  className={`relative flex min-h-[44px] w-full flex-col items-center justify-center rounded-xl px-1 py-1.5 ${isActive ? 'text-chili' : 'text-charcoal/65'
                     }`}
                 >
                   {isActive && (
@@ -95,7 +95,7 @@ export function MobileBottomBar({ onNavigate }: MobileBottomBarProps) {
                     className={`relative z-10 mb-0.5 h-[18px] w-[18px] ${isActive ? 'stroke-[2.2]' : 'stroke-[1.7]'}`}
                     aria-hidden="true"
                   />
-                  <span className="relative z-10 max-w-full truncate text-[9px] font-semibold leading-tight">
+                  <span className="relative z-10 max-w-full truncate text-[10px] font-semibold leading-tight sm:text-[11px]">
                     {t(item.key)}
                   </span>
                 </button>

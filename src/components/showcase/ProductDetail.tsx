@@ -32,7 +32,7 @@ export default function ProductDetail({ product, onClose, onPrev, onNext }: Prod
     <AnimatePresence>
       {product && copy && (
         <motion.div
-          className="fixed inset-0 z-[60] flex items-end justify-center p-0 sm:items-center sm:p-6"
+          className="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-6"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -93,7 +93,7 @@ export default function ProductDetail({ product, onClose, onPrev, onNext }: Prod
               </span>
             </div>
 
-            <div className="relative z-10 flex max-h-[60svh] flex-col overflow-y-auto p-6 sm:p-8 md:max-h-[92svh] lg:p-10">
+            <div className="relative z-10 flex max-h-[58svh] flex-col overflow-y-auto p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:p-8 md:max-h-[92svh] lg:p-10">
               <button
                 type="button"
                 onClick={onClose}

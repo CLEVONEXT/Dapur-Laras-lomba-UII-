@@ -111,7 +111,7 @@ export function FloatingBasket() {
         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         whileHover={reduced ? undefined : { scale: 1.06, y: -3 }}
         whileTap={reduced ? undefined : { scale: 0.95 }}
-        className="fixed bottom-24 right-4 z-[60] h-[82px] w-[80px] cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chili sm:h-[94px] sm:w-[92px] lg:bottom-6 lg:right-6"
+        className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom,0px))] right-3 z-[60] h-[68px] w-[66px] cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-chili sm:bottom-[calc(5.6rem+env(safe-area-inset-bottom,0px))] sm:right-5 sm:h-[82px] sm:w-[80px] lg:bottom-6 lg:right-6 lg:h-[94px] lg:w-[92px]"
       >
         <span className="relative block h-full w-full drop-shadow-[0_14px_18px_rgb(0_0_0/44%)]">
           {/* Layer 1: Full woven basket (handle + back wall) */}

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { Menu, Search, X } from 'lucide-react'
+import { Search } from 'lucide-react'
 import { menuProducts, localizedProduct } from '../../data/kedaiMamaLia'
 import { useLanguage } from '../../i18n/LanguageContext'
 
@@ -31,7 +31,6 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
   const [activeSection, setActiveSection] = useState<string>('beranda')
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
-  const [mobileOpen, setMobileOpen] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
   const searchBoxRef = useRef<HTMLDivElement>(null)
   const lastScroll = useRef(0)
@@ -124,7 +123,6 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') return
       setSearchOpen(false)
-      setMobileOpen(false)
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -155,7 +153,6 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
   const go = (event: React.MouseEvent, href: string) => {
     event.preventDefault()
     const id = href.replace('#', '')
-    setMobileOpen(false)
     setSearchOpen(false)
     if (id === 'beranda' || id === 'menu' || id === 'cerita' || id === 'kontak') {
       const section = SECTION_TO_NAV[id]
@@ -185,31 +182,31 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
         <motion.header
           initial={false}
           animate={{
-            width: compact ? 'min(calc(100% - 4rem), 1040px)' : 'min(calc(100% - 4rem), 1340px)',
+            width: compact ? 'min(calc(100% - 3rem), 1060px)' : 'min(calc(100% - 3rem), 1340px)',
             paddingTop: compact ? 6 : 10,
             paddingBottom: compact ? 6 : 10,
           }}
           transition={transition}
           className={`glass-nav pointer-events-auto relative ${compact ? 'glass-nav--compact' : 'glass-nav--top'}`}
         >
-          <div className="flex min-w-0 items-center gap-2 px-2 sm:gap-3 sm:px-4">
-            <a href="#beranda" onClick={(e) => go(e, '#beranda')} className="group flex min-w-0 shrink items-center gap-2.5">
+          <div className="flex min-w-0 items-center gap-2 px-3 lg:gap-2.5 lg:px-3.5 xl:gap-3 xl:px-4">
+            <a href="#beranda" onClick={(e) => go(e, '#beranda')} className="group flex min-w-0 shrink-0 items-center gap-2 xl:gap-2.5">
               <img
                 src="/brand/logo-kedai-mama-lia.webp"
                 alt=""
-                className={`${compact ? 'h-8 w-8' : 'h-10 w-10'} shrink-0 object-contain transition-[width,height] duration-300`}
+                className={`${compact ? 'h-8 w-8' : 'h-9 w-9 xl:h-10 xl:w-10'} shrink-0 object-contain transition-[width,height] duration-300`}
               />
               <span className="flex min-w-0 flex-col leading-none">
                 <span
                   className={`truncate font-display font-medium italic tracking-[-0.01em] text-charcoal transition-[font-size] duration-300 ${
-                    compact ? 'text-[1.35rem]' : 'text-[1.65rem]'
+                    compact ? 'text-[1.3rem] xl:text-[1.35rem]' : 'text-[1.45rem] xl:text-[1.65rem]'
                   }`}
                 >
                   Kedai <span className="text-chili">Mama Liya</span>
                 </span>
                 <span
-                  className={`mt-0.5 font-mono uppercase tracking-[0.24em] text-brown/65 ${
-                    expandedNav ? 'block text-[0.52rem]' : 'hidden'
+                  className={`mt-0.5 font-mono uppercase tracking-[0.22em] text-brown/65 ${
+                    expandedNav ? 'hidden text-[0.52rem] xl:block' : 'hidden'
                   }`}
                 >
                   {t('brand.tagline')}
@@ -218,7 +215,7 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
             </a>
 
             {/* Search right beside the logo name */}
-            <div ref={searchBoxRef} className="relative ml-1 hidden min-w-0 flex-1 sm:block sm:max-w-[290px]">
+            <div ref={searchBoxRef} className="relative ml-1 hidden min-w-0 flex-1 sm:block sm:max-w-[260px] lg:max-w-[240px] xl:max-w-[290px]">
               <form onSubmit={runSearch} role="search" className="relative">
                 <Search
                   className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-brown/70"
@@ -320,7 +317,7 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
                     href={link.href}
                     onClick={(e) => go(e, link.href)}
                     aria-current={isActive ? 'page' : undefined}
-                    className={`relative hidden rounded-full px-4 py-2 text-[0.78rem] font-semibold transition-colors lg:inline-flex lg:items-center ${
+                    className={`relative hidden rounded-full px-2.5 py-2 text-[0.76rem] font-semibold whitespace-nowrap transition-colors lg:inline-flex lg:items-center xl:px-4 xl:text-[0.78rem] ${
                       isActive ? 'text-paper' : 'text-charcoal/70 hover:bg-charcoal/6 hover:text-charcoal'
                     }`}
                   >
@@ -369,114 +366,36 @@ export default function SiteNavbar({ onNavigateToProduct, onOpenDetail }: SiteNa
         </motion.header>
       </div>
 
-      {/* ---------- Mobile: compact top bar (brand + language + menu sheet) ---------- */}
+      {/* ---------- Mobile: compact top bar (brand + language switcher; nav lives in bottom bar) ---------- */}
       <header
-        className={`fixed inset-x-0 top-0 z-40 md:hidden ${
-          scrolled ? 'border-b border-brown/10 bg-ivory/90 backdrop-blur-xl' : 'border-b border-transparent bg-ivory/70 backdrop-blur-md'
+        className={`fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top,0px)] md:hidden ${
+          scrolled ? 'border-b border-brown/10 bg-ivory/92 backdrop-blur-xl' : 'border-b border-transparent bg-ivory/75 backdrop-blur-md'
         }`}
       >
-        <div className="flex items-center justify-between gap-3 px-4 py-3">
+        <div className="flex items-center justify-between gap-2.5 px-3.5 py-2.5 sm:px-4 sm:py-3">
           <a href="#beranda" onClick={(e) => go(e, '#beranda')} className="flex min-w-0 items-center gap-2">
-            <img src="/brand/logo-kedai-mama-lia.webp" alt="" className="h-9 w-9 shrink-0 object-contain" />
-            <span className="truncate font-display text-[1.3rem] font-medium italic leading-none tracking-[-0.01em] text-charcoal">
+            <img src="/brand/logo-kedai-mama-lia.webp" alt="" className="h-8 w-8 shrink-0 object-contain sm:h-9 sm:w-9" />
+            <span className="truncate font-display text-[1.22rem] font-medium italic leading-none tracking-[-0.01em] text-charcoal sm:text-[1.32rem]">
               Kedai <span className="text-chili">Mama Liya</span>
             </span>
           </a>
-          <div className="flex items-center gap-2">
-            <div role="group" aria-label={t('language.label')} className="flex items-center rounded-full border border-brown/14 bg-paper/60 p-0.5">
-              {(['id', 'en'] as const).map((code) => (
-                <button
-                  key={code}
-                  type="button"
-                  aria-pressed={language === code}
-                  onClick={() => setLanguage(code)}
-                  className={`rounded-full px-2.5 py-1 font-mono text-[0.6rem] font-medium uppercase tracking-[0.08em] ${
-                    language === code ? 'bg-charcoal text-paper' : 'text-brown/70'
-                  }`}
-                >
-                  {code}
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              className="grid h-10 w-10 place-items-center rounded-full border border-brown/16 text-charcoal"
-              aria-expanded={mobileOpen}
-              aria-label={mobileOpen ? t('nav.closeMobile') : t('nav.openMobile')}
-              onClick={() => setMobileOpen((value) => !value)}
-            >
-              {mobileOpen ? <X className="h-4 w-4" aria-hidden="true" /> : <Menu className="h-4 w-4" aria-hidden="true" />}
-            </button>
+          <div role="group" aria-label={t('language.label')} className="flex shrink-0 items-center rounded-full border border-brown/14 bg-paper/65 p-0.5">
+            {(['id', 'en'] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                aria-pressed={language === code}
+                onClick={() => setLanguage(code)}
+                className={`min-h-[1.75rem] rounded-full px-2.5 py-1 font-mono text-[0.6rem] font-medium uppercase tracking-[0.08em] ${
+                  language === code ? 'bg-charcoal text-paper' : 'text-brown/75'
+                }`}
+              >
+                {code}
+              </button>
+            ))}
           </div>
         </div>
       </header>
-
-      <AnimatePresence>
-        {mobileOpen && (
-          <motion.div
-            className="fixed inset-0 z-50 md:hidden"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <button
-              type="button"
-              aria-label={t('nav.closeMobile')}
-              className="absolute inset-0 bg-charcoal/50 backdrop-blur-sm"
-              onClick={() => setMobileOpen(false)}
-            />
-            <motion.nav
-              aria-label={t('nav.mobileTitle')}
-              initial={{ y: -24, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -24, opacity: 0 }}
-              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-              className="absolute inset-x-3 top-3 rounded-[1.4rem] border border-brown/12 bg-paper p-3 shadow-[0_28px_60px_-28px_rgb(36_28_24/60%)]"
-            >
-              <div className="flex items-center justify-between gap-2 px-2 pb-2">
-                <span className="font-display text-lg font-medium italic text-charcoal">
-                  Kedai <span className="text-chili">Mama Liya</span>
-                </span>
-                <button
-                  type="button"
-                  className="grid h-9 w-9 place-items-center rounded-full border border-brown/16 text-charcoal"
-                  aria-label={t('nav.closeMobile')}
-                  onClick={() => setMobileOpen(false)}
-                >
-                  <X className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-              <div className="flex flex-col">
-                {LINKS.map((link) => {
-                  const isActive = activeSection === link.id
-                  return (
-                    <a
-                      key={link.id}
-                      href={link.href}
-                      onClick={(e) => go(e, link.href)}
-                      aria-current={isActive ? 'page' : undefined}
-                      className={`rounded-full px-4 py-3 text-[0.95rem] font-semibold ${
-                        isActive
-                          ? 'bg-charcoal text-paper'
-                          : 'text-charcoal/80 hover:bg-sand/60 hover:text-charcoal'
-                      }`}
-                    >
-                      {t(link.key)}
-                    </a>
-                  )
-                })}
-              </div>
-              <div className="mt-2 border-t border-brown/12 px-2 pt-3">
-                <div className="flex items-center gap-3 rounded-xl border border-brown/14 bg-ivory/70 px-3 py-2">
-                  <img src="/brand/logo-kedai-mama-lia.webp" alt="" className="h-8 w-8 object-contain" />
-                  <p className="font-display text-base italic text-brown">“Rasa yang punya asal.”</p>
-                </div>
-              </div>
-            </motion.nav>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   )
 }

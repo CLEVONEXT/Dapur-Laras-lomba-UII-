@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from 'lucide-react'
 import { formatRupiah, useCart } from '../../context/CartContext'
@@ -21,6 +21,17 @@ export function CartDrawer() {
   const { language } = useLanguage()
   const reduced = Boolean(useReducedMotion())
   const isId = language === 'id'
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.matchMedia('(min-width: 768px)').matches : true,
+  )
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)')
+    const sync = () => setIsDesktop(mq.matches)
+    sync()
+    mq.addEventListener('change', sync)
+    return () => mq.removeEventListener('change', sync)
+  }, [])
 
   // Lock background scroll & close on Escape
   useEffect(() => {
@@ -81,13 +92,17 @@ export function CartDrawer() {
           className="fixed inset-0 z-[80] bg-espresso/65 backdrop-blur-sm"
         >
           <motion.aside
-            initial={reduced ? { opacity: 0 } : { x: '100%' }}
-            animate={reduced ? { opacity: 1 } : { x: 0 }}
-            exit={reduced ? { opacity: 0 } : { x: '100%' }}
-            transition={{ duration: reduced ? 0.1 : 0.36, ease: [0.22, 1, 0.36, 1] }}
+            initial={reduced ? { opacity: 0 } : isDesktop ? { x: '100%' } : { y: '100%' }}
+            animate={reduced ? { opacity: 1 } : isDesktop ? { x: 0 } : { y: 0 }}
+            exit={reduced ? { opacity: 0 } : isDesktop ? { x: '100%' } : { y: '100%' }}
+            transition={{ duration: reduced ? 0.1 : 0.34, ease: [0.22, 1, 0.36, 1] }}
             onClick={(event) => event.stopPropagation()}
-            className="absolute right-0 top-0 flex h-full w-[min(94vw,430px)] flex-col overflow-hidden border-l border-ivory/20 bg-espresso text-charcoal shadow-[-24px_0_70px_-30px_rgb(20_15_12/60%)]"
+            className="absolute inset-x-0 bottom-0 flex h-[min(88dvh,700px)] w-full flex-col overflow-hidden rounded-t-[1.75rem] border-t border-ivory/20 bg-espresso text-charcoal shadow-[0_-24px_70px_-30px_rgb(20_15_12/68%)] md:inset-y-0 md:left-auto md:right-0 md:h-full md:w-[min(94vw,430px)] md:rounded-none md:border-l md:border-t-0 md:shadow-[-24px_0_70px_-30px_rgb(20_15_12/60%)]"
           >
+            {/* Mobile bottom-sheet grab handle */}
+            <div className="relative z-10 flex justify-center bg-espresso/82 pt-2.5 md:hidden" aria-hidden="true">
+              <span className="h-1 w-10 rounded-full bg-ivory/35" />
+            </div>
             {/* Woven rattan background matching the floating basket */}
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
               <img
@@ -101,7 +116,7 @@ export function CartDrawer() {
             </div>
 
             {/* Header */}
-            <header className="relative z-10 flex items-center justify-between gap-4 border-b border-ivory/18 bg-espresso/82 px-5 py-5 text-ivory backdrop-blur-md sm:px-6">
+            <header className="relative z-10 flex items-center justify-between gap-4 border-b border-ivory/18 bg-espresso/82 px-5 pb-4 pt-3 text-ivory backdrop-blur-md md:py-5 md:px-6">
               <div>
                 <p className="font-mono text-[0.58rem] font-medium uppercase tracking-[0.2em] text-[#f0c28a]">
                   {isId ? 'Keranjang belanja' : 'Shopping cart'}
@@ -215,7 +230,7 @@ export function CartDrawer() {
                               type="button"
                               onClick={() => removeItem(product.id)}
                               aria-label={`${isId ? 'Hapus' : 'Remove'} ${product.name}`}
-                              className="grid h-8 w-8 shrink-0 place-items-center rounded-full text-brown/60 hover:bg-chili/10 hover:text-chili"
+                              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-brown/60 hover:bg-chili/10 hover:text-chili md:h-8 md:w-8"
                             >
                               <Trash2 className="h-4 w-4" aria-hidden="true" />
                             </button>
@@ -227,7 +242,7 @@ export function CartDrawer() {
                                 type="button"
                                 onClick={() => updateQuantity(product.id, quantity - 1)}
                                 aria-label={`${isId ? 'Kurangi jumlah' : 'Decrease quantity'} ${product.name}`}
-                                className="grid h-8 w-8 place-items-center rounded-full text-charcoal hover:bg-sand/50"
+                                className="grid h-9 w-9 place-items-center rounded-full text-charcoal hover:bg-sand/50 md:h-8 md:w-8"
                               >
                                 <Minus className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -238,7 +253,7 @@ export function CartDrawer() {
                                 type="button"
                                 onClick={() => updateQuantity(product.id, quantity + 1)}
                                 aria-label={`${isId ? 'Tambah jumlah' : 'Increase quantity'} ${product.name}`}
-                                className="grid h-8 w-8 place-items-center rounded-full text-charcoal hover:bg-sand/50"
+                                className="grid h-9 w-9 place-items-center rounded-full text-charcoal hover:bg-sand/50 md:h-8 md:w-8"
                               >
                                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                               </button>
@@ -260,7 +275,7 @@ export function CartDrawer() {
 
             {/* Footer */}
             {items.length > 0 && (
-              <footer className="relative z-10 border-t border-ivory/18 bg-espresso/85 px-5 py-5 text-ivory backdrop-blur-md sm:px-6">
+              <footer className="relative z-10 border-t border-ivory/18 bg-espresso/88 px-5 pb-[max(1.15rem,env(safe-area-inset-bottom,0px))] pt-4 text-ivory backdrop-blur-md md:px-6 md:py-5">
                 <div className="mb-1.5 flex items-baseline justify-between gap-4">
                   <span className="text-sm font-medium text-ivory/85">
                     {isId ? 'Total Pesanan' : 'Order Total'}

@@ -91,7 +91,7 @@ export const menuProducts: MenuProduct[] = [
     orderLabel: 'Pesan Rujak Cingur',
     price: 12000,
     image: `${ASSET}/rujak-cingur.png`,
-    crop: { x: 0.0569, y: 0.345, w: 0.8904, h: 0.415 },
+    crop: { x: 0.1322, y: 0.247, w: 0.7355, h: 0.506 },
     woodBg: '/background_kayu_02.png',
     accent: '#cf5a33',
     detail:

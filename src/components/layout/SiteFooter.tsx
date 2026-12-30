@@ -15,7 +15,7 @@ export default function SiteFooter() {
   ]
 
   return (
-    <footer className="relative overflow-hidden bg-charcoal pb-28 pt-14 text-paper lg:pb-12">
+    <footer className="relative overflow-hidden bg-charcoal pb-[calc(6.25rem+env(safe-area-inset-bottom,0px))] pt-12 text-paper sm:pt-14 lg:pb-12">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -bottom-44 left-1/2 h-96 w-[44rem] -translate-x-1/2 rounded-full bg-chili/25 blur-[110px]"
@@ -24,9 +24,9 @@ export default function SiteFooter() {
         <div className="grid gap-10 border-b border-white/12 pb-12 md:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <a href="#beranda" className="inline-flex items-center gap-3">
-              <img src="/brand/logo-kedai-mama-lia.webp" alt="" className="h-11 w-11 object-contain" />
-              <span className="flex flex-col leading-none">
-                <span className="font-display text-[2rem] font-medium italic tracking-[-0.01em]">
+              <img src="/brand/logo-kedai-mama-lia.webp" alt="" className="h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11" />
+              <span className="flex min-w-0 flex-col leading-none">
+                <span className="font-display text-[1.7rem] font-medium italic tracking-[-0.01em] sm:text-[2rem]">
                   Kedai <span className="text-gold">Mama Liya</span>
                 </span>
                 <span className="mt-1 font-mono text-[0.52rem] uppercase tracking-[0.24em] text-paper/55">
@@ -81,7 +81,7 @@ export default function SiteFooter() {
                   {t('footer.contactPending')}
                 </p>
               )}
-              <p className="flex items-start gap-2 text-xs leading-6 text-paper/55">
+              <p className="flex items-start gap-2 break-words text-xs leading-6 text-paper/55">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#e2b578]" aria-hidden="true" />
                 {siteConfig.address}
               </p>

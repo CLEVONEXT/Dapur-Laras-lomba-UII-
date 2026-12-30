@@ -32,7 +32,7 @@ export default function Hero({ onSelectProduct }: HeroProps) {
   return (
     <section
       id="beranda"
-      className="relative overflow-hidden bg-espresso pb-16 pt-[5.6rem] text-ivory sm:pt-[6.4rem] lg:flex lg:min-h-screen lg:items-center lg:pb-20 lg:pt-32"
+      className="relative overflow-hidden bg-espresso pb-0 pt-[5.25rem] text-ivory sm:pt-[6.25rem] lg:flex lg:min-h-screen lg:items-center lg:pb-20 lg:pt-32"
     >
       {/* Uploaded warm bokeh cafe & wood table background */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
@@ -42,19 +42,19 @@ export default function Hero({ onSelectProduct }: HeroProps) {
           loading="eager"
           fetchPriority="high"
           decoding="async"
-          className="h-full w-full object-cover object-bottom"
+          className="h-full w-full object-cover object-center lg:object-bottom"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-espresso/85 via-espresso/58 to-espresso/32" />
-        <div className="absolute inset-0 bg-gradient-to-t from-espresso/75 via-transparent to-espresso/45" />
+        <div className="absolute inset-0 bg-gradient-to-b from-espresso/88 via-espresso/66 to-espresso/52 lg:bg-gradient-to-r lg:from-espresso/85 lg:via-espresso/58 lg:to-espresso/32" />
+        <div className="absolute inset-0 bg-gradient-to-t from-espresso/80 via-transparent to-espresso/40" />
       </div>
 
       <div className="site-container relative z-10">
-        <div className="max-w-[560px] lg:max-w-[600px]">
+        <div className="mx-auto max-w-[560px] text-center lg:mx-0 lg:max-w-[600px] lg:text-left">
           <motion.p
             initial={reduced ? false : { opacity: 0, x: -22 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.75, delay: reduced ? 0 : 0.15, ease: EASE }}
-            className="eyebrow !text-[#e2b578]"
+            className="eyebrow justify-center text-center !text-[#e2b578] lg:justify-start lg:text-left"
           >
             {t('hero.eyebrow')}
           </motion.p>
@@ -63,7 +63,7 @@ export default function Hero({ onSelectProduct }: HeroProps) {
             initial={reduced ? false : { opacity: 0, x: -36 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: 0.95, delay: reduced ? 0 : 0.28, ease: EASE }}
-            className="mt-6 max-w-[13ch] font-display text-[clamp(3.3rem,7.8vw,6.4rem)] leading-[0.93] tracking-[-0.045em] text-ivory"
+            className="mx-auto mt-4 max-w-[13ch] font-display text-[clamp(2.45rem,9vw,6.4rem)] leading-[0.95] tracking-[-0.04em] text-ivory sm:mt-6 sm:text-[clamp(3.2rem,7.2vw,6.4rem)] sm:leading-[0.93] lg:mx-0 lg:tracking-[-0.045em]"
           >
             {t('hero.titleLead')} <em className="italic text-[#e2b578]">{t('hero.titleAccent')}</em>
           </motion.h1>
@@ -72,7 +72,7 @@ export default function Hero({ onSelectProduct }: HeroProps) {
             initial={reduced ? false : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: reduced ? 0 : 0.4, ease: EASE }}
-            className="mt-7 max-w-[46ch] text-[0.95rem] leading-7 text-ivory/82"
+            className="mx-auto mt-5 max-w-[44ch] text-[0.9rem] leading-7 text-ivory/84 sm:mt-7 sm:text-[0.95rem] lg:mx-0 lg:max-w-[46ch]"
           >
             {t('hero.intro')}
           </motion.p>
@@ -81,7 +81,7 @@ export default function Hero({ onSelectProduct }: HeroProps) {
             initial={reduced ? false : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: reduced ? 0 : 0.52, ease: EASE }}
-            className="mt-9 flex flex-wrap items-center gap-3"
+            className="mt-7 flex flex-wrap items-center justify-center gap-2.5 sm:mt-9 sm:gap-3 lg:justify-start"
           >
             <a href="#menu" className="brand-button">
               {t('hero.cta')}
@@ -99,7 +99,7 @@ export default function Hero({ onSelectProduct }: HeroProps) {
             initial={reduced ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.8, delay: reduced ? 0 : 0.65 }}
-            className="mt-11 grid max-w-[420px] grid-cols-2 gap-x-6 gap-y-3 border-t border-ivory/22 pt-6"
+            className="mx-auto mt-8 grid max-w-[340px] grid-cols-2 gap-x-6 gap-y-3 border-t border-ivory/22 pt-5 sm:mt-11 sm:max-w-[420px] sm:pt-6 lg:mx-0"
           >
             <p className="font-mono text-[0.62rem] uppercase tracking-[0.18em] text-ivory/78">
               <span className="block font-display text-2xl font-semibold normal-case tracking-normal text-[#e2b578]">

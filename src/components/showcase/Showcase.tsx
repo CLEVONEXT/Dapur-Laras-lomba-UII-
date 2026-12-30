@@ -450,6 +450,7 @@ export default function Showcase({
               lift={-5}
               scale={1.015}
               glareOpacity={0.28}
+              wrapperClassName="km-arc-card-wrap"
               className="km-arc-card relative"
             >
               <div className="km-arc-tabs" role="tablist" aria-label={t('showcase.flavourLabel')}>
