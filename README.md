@@ -136,4 +136,4 @@ Setelah deployment berhasil, website dapat diakses melalui domain yang diberikan
 
 Dikembangkan sebagai bagian dari proyek pengembangan website untuk kompetisi.
 
-**Kedai Mama Liya — Sajian Rumahan, Rasa yang Berkesan.**
+**Kedai Mama Liya — Sajian Rumahan, Rasa yang Punya Asal.**
